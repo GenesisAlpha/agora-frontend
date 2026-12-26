@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, Flag, Heart, Share2 } from 'lucide-react';
+import { Check, Copy, Flag, Heart, Link2, Share2 } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
 
 export function CampaignActionsClient({
@@ -11,6 +11,7 @@ export function CampaignActionsClient({
   brandSlug,
   whatsappSummary,
   domain,
+  isDemo,
 }: {
   campaignId: string;
   campaignTitle: string;
@@ -18,6 +19,7 @@ export function CampaignActionsClient({
   brandSlug: string;
   whatsappSummary: string;
   domain: string;
+  isDemo?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [favMsg, setFavMsg] = useState('');
@@ -26,7 +28,11 @@ export function CampaignActionsClient({
   const [reportStatus, setReportStatus] = useState('');
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : `https://${domain}/campanhas/${campaignSlug}`;
-  const waHref = `https://wa.me/?text=${encodeURIComponent(`${whatsappSummary || campaignTitle} ${shareUrl}`)}`;
+  const shareText = `${whatsappSummary || campaignTitle}`;
+  const waHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
+  const xHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+  const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+  const tgHref = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
 
   async function copyLink() {
     await navigator.clipboard.writeText(shareUrl).catch(() => undefined);
@@ -34,7 +40,27 @@ export function CampaignActionsClient({
     setTimeout(() => setCopied(false), 2000);
   }
 
+  async function nativeShare() {
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      try {
+        await (navigator as Navigator & { share: (data: ShareData) => Promise<void> }).share({
+          title: campaignTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        /* user cancelled — fall through silently */
+      }
+    }
+    copyLink();
+  }
+
   async function toggleFavorite() {
+    if (isDemo) {
+      setFavMsg('Favoritos indisponíveis em campanhas demonstrativas.');
+      return;
+    }
     const res = await apiFetchClient<{ favorited?: boolean; error?: string }>(
       `/api/v1/campaigns/${campaignId}/favorite`,
       { method: 'POST' },
@@ -61,6 +87,9 @@ export function CampaignActionsClient({
     }
   }
 
+  const shareBtn =
+    'py-2.5 px-3 rounded-xl text-xs font-bold text-center agora-elevated hover:opacity-90 inline-flex items-center justify-center gap-1.5 transition-transform hover:-translate-y-px agora-focus';
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
@@ -68,25 +97,38 @@ export function CampaignActionsClient({
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="py-2.5 px-3 rounded-xl text-xs font-bold text-center agora-elevated hover:opacity-90 inline-flex items-center justify-center gap-1.5"
+          className={shareBtn}
+          style={{ color: '#22c55e' }}
         >
           <Share2 className="w-3.5 h-3.5" /> WhatsApp
         </a>
-        <button
-          onClick={copyLink}
-          className="py-2.5 px-3 rounded-xl text-xs font-bold agora-elevated hover:opacity-90 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-        >
-          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-          {copied ? 'Copiado!' : 'Copiar link'}
+        <button onClick={nativeShare} className={shareBtn + ' cursor-pointer'} style={{ color: 'var(--accent)' }}>
+          <Link2 className="w-3.5 h-3.5" /> Partilhar
         </button>
       </div>
 
+      <div className="grid grid-cols-3 gap-2 text-[11px]">
+        <a href={xHref} target="_blank" rel="noopener noreferrer" className={shareBtn}>
+          X
+        </a>
+        <a href={fbHref} target="_blank" rel="noopener noreferrer" className={shareBtn}>
+          Facebook
+        </a>
+        <a href={tgHref} target="_blank" rel="noopener noreferrer" className={shareBtn}>
+          Telegram
+        </a>
+      </div>
+
       <div className="flex items-center justify-between text-xs pt-1" style={{ color: 'var(--text-muted)' }}>
+        <button onClick={copyLink} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? 'Link copiado' : 'Copiar link'}
+        </button>
         <button onClick={toggleFavorite} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
           <Heart className="w-3.5 h-3.5" /> Favoritar
         </button>
         <button onClick={() => setReportOpen(!reportOpen)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
-          <Flag className="w-3.5 h-3.5" /> Denunciar campanha
+          <Flag className="w-3.5 h-3.5" /> Denunciar
         </button>
       </div>
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Building2, Lock, PlusCircle, UserPlus, Users } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
+import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
@@ -79,7 +80,7 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
     }
   }
 
-  if (loading) return <div className="p-8 rounded-2xl agora-surface text-sm">A carregar organizações...</div>;
+  if (loading) return <DashboardSkeleton title="A carregar organizações..." />;
   if (!authed) {
     return (
       <div className="p-8 rounded-3xl agora-surface text-center space-y-4">

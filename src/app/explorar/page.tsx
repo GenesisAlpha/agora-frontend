@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { Compass, Search } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { CampaignCard } from '@/components/CampaignCard';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
+import { filterCampaignList, mergeDemoCampaigns } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,8 @@ export default async function ExplorarPage({
   const category = typeof sp.category === 'string' ? sp.category : '';
   const type = typeof sp.type === 'string' ? sp.type : '';
 
+  // Backend list is filtered server-side; local demo fixtures are filtered
+  // in-memory with the same semantics and merged afterwards.
   const qs = new URLSearchParams({ brand: brandSlug });
   if (q) qs.set('q', q);
   if (category) qs.set('category', category);
@@ -29,21 +32,54 @@ export default async function ExplorarPage({
   const data = await apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?${qs.toString()}`, {
     brand: brandSlug,
   });
-  const items = data?.items || [];
+  const backendItems = (data?.items || []) as (CampaignSummary & { ends_at?: string | null })[];
+
+  const merged = brandSlug === 'agora' ? mergeDemoCampaigns(backendItems) : backendItems;
+  const items = q || category || type ? filterCampaignList(merged, { q, category, type }) : merged;
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div className="space-y-2">
-          <div className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
-            Explorar · {brand.name}
+          <div className="text-xs font-bold uppercase tracking-widest inline-flex items-center gap-1.5" style={{ color: 'var(--accent)' }}>
+            <Compass className="w-3.5 h-3.5" /> Explorar · {brand.name}
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Descubra campanhas públicas e verificáveis
           </h1>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            Campanhas privadas ou não listadas nunca são exibidas nesta pesquisa pública.
+            Campanhas privadas ou não listadas nunca são exibidas nesta pesquisa pública. Campanhas demonstrativas
+            aparecem identificadas e não aceitam contribuições.
           </p>
+        </div>
+
+        {/* Category chips */}
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/explorar${isPreviewHost ? `?brand=${brandSlug}` : ''}`}
+            className="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors agora-focus"
+            style={
+              !category
+                ? { background: 'var(--accent)', color: 'var(--accent-ink)', borderColor: 'var(--accent)' }
+                : { borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }
+            }
+          >
+            Todas
+          </Link>
+          {brand.categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/explorar?category=${cat.slug}${isPreviewHost ? `&brand=${brandSlug}` : ''}`}
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors agora-focus"
+              style={
+                category === cat.slug
+                  ? { background: 'var(--accent)', color: 'var(--accent-ink)', borderColor: 'var(--accent)' }
+                  : { borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }
+              }
+            >
+              {cat.label}
+            </Link>
+          ))}
         </div>
 
         {/* Search & Filters Form */}
@@ -56,14 +92,14 @@ export default async function ExplorarPage({
               name="q"
               defaultValue={q}
               placeholder="Pesquisar por causa, organização ou cidade..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm agora-elevated outline-none"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm agora-elevated outline-none agora-focus"
             />
           </div>
           <div className="md:col-span-3">
             <select
               name="category"
               defaultValue={category}
-              className="w-full px-3.5 py-2.5 rounded-xl text-sm agora-elevated outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl text-sm agora-elevated outline-none agora-focus"
             >
               <option value="">Todas as categorias</option>
               {brand.categories.map((cat) => (
@@ -77,7 +113,7 @@ export default async function ExplorarPage({
             <select
               name="type"
               defaultValue={type}
-              className="w-full px-3.5 py-2.5 rounded-xl text-sm agora-elevated outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl text-sm agora-elevated outline-none agora-focus"
             >
               <option value="">Qualquer duração</option>
               <option value="temporary">Temporária</option>
@@ -85,7 +121,7 @@ export default async function ExplorarPage({
             </select>
           </div>
           <div className="md:col-span-2 flex gap-2">
-            <button type="submit" className="w-full agora-btn-primary rounded-xl text-sm font-bold py-2.5 cursor-pointer">
+            <button type="submit" className="w-full agora-btn-primary rounded-xl text-sm font-bold py-2.5 cursor-pointer agora-focus">
               Filtrar
             </button>
           </div>

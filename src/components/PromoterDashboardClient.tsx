@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Lock, PlusCircle, Share2, Sparkles } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
+import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
@@ -87,7 +88,7 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
     if (res.ok) setPromoKit(res.data);
   }
 
-  if (loading) return <div className="p-8 rounded-2xl agora-surface text-sm">A carregar área do promotor...</div>;
+  if (loading) return <DashboardSkeleton title="A carregar área do promotor..." />;
   if (!authed) {
     return (
       <div className="p-8 rounded-3xl agora-surface text-center space-y-4">

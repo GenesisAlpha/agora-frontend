@@ -1,0 +1,1030 @@
+import type { CampaignSummary } from './api';
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * AGORA-CREATIVE-002 — Campanhas demonstrativas (fixtures locais)
+ *
+ * Coleção fictícia de 18 campanhas usada EXCLUSIVAMENTE para demonstrar a
+ * riqueza visual da plataforma. Todos os promotores, beneficiários, montantes,
+ * contadores de apoios e atualizações são simulados e NÃO são escritos no
+ * backend, não entram no ledger financeiro e não aceitam pagamentos reais.
+ * Cada campanha está identificada por is_demo=true e slug prefixado "demo-".
+ * As datas de encerramento (ends_at) são datas reais fixas — o contador nunca
+ * é reiniciado ao recarregar a página.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+export interface DemoUpdate {
+  id: string;
+  title: string;
+  body: string;
+  created_at: string;
+}
+
+export interface DemoMilestone {
+  id: string;
+  title: string;
+  description: string;
+  status: 'achieved' | 'in_progress' | 'planned';
+}
+
+export interface DemoGalleryImage {
+  src: string;
+  alt: string;
+}
+
+export interface DemoCampaign extends CampaignSummary {
+  ends_at: string | null;
+  story: string;
+  whatsapp_summary: string;
+  transparency_note: string;
+  gallery: DemoGalleryImage[];
+  updates: DemoUpdate[];
+  milestones: DemoMilestone[];
+  indexable: true;
+}
+
+const DEMO_TRANSPARENCY_NOTE =
+  'Esta é uma campanha demonstrativa: promotores, beneficiários, montantes e apoios são simulados ' +
+  'para fins de apresentação da plataforma e não constam do ledger financeiro. Contribuições reais ' +
+  'não são aceitas nesta campanha. Em ambiente sandbox, nenhum valor real é cobrado ou custodiado.';
+
+const demo = (c: Omit<DemoCampaign, 'indexable'>): DemoCampaign => ({ ...c, indexable: true });
+
+export const DEMO_CAMPAIGNS: DemoCampaign[] = [
+  demo({
+    id: 'demo-c01',
+    slug: 'demo-centro-comunitario-vila-aurora',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Um novo centro comunitário para a Vila Aurora',
+    subtitle: 'Reforma completa do espaço que recebe oficinas, rodas de conversa e atendimento social no bairro.',
+    category: 'comunidades',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Associação Vila Aurora',
+    location: 'Recife, PE',
+    currency: 'BRL',
+    goal_amount_minor: 4500000,
+    confirmed_amount_minor: 2790000,
+    confirmed_count: 131,
+    cover_image_url: '/demo/campaigns/demo-centro-comunitario-vila-aurora.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-vila-aurora',
+    organization_slug: 'associacao-vila-aurora',
+    organization_name: 'Associação Vila Aurora',
+    organization_type: 'associacao',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-02-10T23:59:00-03:00',
+    story:
+      'Há dezoito anos, a Associação Vila Aurora mantém o único espaço de convivência aberto do bairro: um casario antigo onde funcionam aulas de reforço escolar, oficina de costura, roda de samba dos sábados e o mutirão de marmitas que serve mais de cem famílias por semana.\n\nO tempo cobrou seu preço. Telhado com infiltração, fiação antiga e uma única sala multiuso já não comportam as atividades. A obra vai substituir a cobertura, reabrir a antiga varanda como biblioteca comunitária, instalar nova rede elétrica e construir uma cozinha licenciada para o projeto de marmitas.\n\nCada metro de reforma foi orçado com moradores e um engenheiro voluntário. A prestação de contas será aberta, com notas fiscais publicadas em atualizações semanais e a mão de obra contratada preferencialmente no próprio bairro.',
+    whatsapp_summary:
+      'Conheça a campanha do novo Centro Comunitário da Vila Aurora: reforma completa para manter oficinas, biblioteca e o mutirão de marmitas. Apoie no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-centro-comunitario-vila-aurora.webp', alt: 'Moradores pintando o centro comunitário na Vila Aurora' },
+      { src: '/demo/campaigns/g-centro-comunitario.webp', alt: 'Detalhe do trabalho coletivo na reforma' },
+      { src: '/demo/cats/cat-comunidades.webp', alt: 'Rodas de conversa da comunidade' },
+    ],
+    updates: [
+      {
+        id: 'demo-c01-u1',
+        title: 'Projeto executivo aprovado pela assembleia',
+        body: 'Na assembleia de dezembro, os moradores aprovaram por unanimidade o projeto executivo da reforma. O memorial descritivo completo e a planilha de custos foram fixados no mural do centro.',
+        created_at: '2026-12-14T10:00:00-03:00',
+      },
+      {
+        id: 'demo-c01-u2',
+        title: 'Telhado novo na primeira etapa',
+        body: 'A primeira etapa trocou 60% da telha e recuperou calhas. A próxima frente é a rede elétrica, que começa assim que fecharmos 70% da meta.',
+        created_at: '2026-12-22T18:30:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c01-m1', title: 'Assembleia e projeto executivo', description: 'Memorial descritivo e orçamento validados com a comunidade.', status: 'achieved' },
+      { id: 'demo-c01-m2', title: 'Cobertura e elétrica', description: 'Troca de telhas, calhas e readequação da rede elétrica.', status: 'in_progress' },
+      { id: 'demo-c01-m3', title: 'Biblioteca na varanda', description: 'Estantes, acervo inicial e espaço de leitura aberto à vizinhança.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c02',
+    slug: 'demo-horta-comunitaria-sitio-verde',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Horta comunitária e sustentabilidade no Sítio Verde',
+    subtitle: 'Mantenha a horta que alimenta 40 famílias e forma novos produtores urbanos todos os meses.',
+    category: 'comunidades',
+    visibility: 'public',
+    campaign_type: 'permanent',
+    status: 'active',
+    beneficiary_name: 'Coletivo Sítio Verde',
+    location: 'Florianópolis, SC',
+    currency: 'BRL',
+    goal_amount_minor: null,
+    confirmed_amount_minor: 1404000,
+    confirmed_count: 214,
+    cover_image_url: '/demo/campaigns/demo-horta-comunitaria-sitio-verde.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-sitio-verde',
+    organization_slug: 'coletivo-sitio-verde',
+    organization_name: 'Coletivo Sítio Verde',
+    organization_type: 'coletivo',
+    organization_verified_status: 'unverified',
+    ends_at: null,
+    story:
+      'No quintal de uma antiga chácara, o Coletivo Sítio Verde transformou um terreno abandonado numa horta agroecológica que hoje colhe alface, tomate, mandioca e ervas para quarenta famílias do entorno — metade delas com cestas gratuitas.\n\nMais do que produzir comida, a horta forma gente. Todo mês abrimos uma turma de nove encontros sobre compostagem, adubação orgânica e manejo de água, e os alunos saem com muda, composto e um plano para a própria calçada.\n\nComo iniciativa permanente, esta campanha mantém sementes, ferramentas, irrigação por gotejamento e a bolsa dos dois jovens monitores. Qualquer apoio, em qualquer mês, vira colheita na semana seguinte — e o registro de cada gasto vai para o painel de transparência.',
+    whatsapp_summary:
+      'A Horta do Sítio Verde alimenta 40 famílias e forma novos produtores urbanos. Apoios recorrentes viram sementes, irrigação e formação. Conheça no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-horta-comunitaria-sitio-verde.webp', alt: 'Voluntários colhendo verduras na horta comunitária' },
+      { src: '/demo/campaigns/g-horta-comunitaria.webp', alt: 'Mãos com mudas e terra preparada' },
+      { src: '/demo/cats/cat-comunidades.webp', alt: 'Encontro da comunidade no espaço coletivo' },
+    ],
+    updates: [
+      {
+        id: 'demo-c02-u1',
+        title: 'Turma 12 de formação concluída',
+        body: 'Mais 16 vizinhos concluíram o curso de horta urbana. Cada um levou para casa um canteiro de começo: mudas, substrato e o notebook de manejo anotado à mão.',
+        created_at: '2026-12-10T09:00:00-03:00',
+      },
+      {
+        id: 'demo-c02-u2',
+        title: 'Sistema de gotejamento ampliado',
+        body: 'Com os apoios do mês, dobramos a área irrigada e reduzimos o desperdício de água em cerca de um terço, mesmo no verão.',
+        created_at: '2026-12-23T16:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c02-m1', title: 'Canteiros ampliados', description: 'De 12 para 28 canteiros produtivos em rotação.', status: 'achieved' },
+      { id: 'demo-c02-m2', title: 'Composteira comunitária', description: 'Composteira de grande porte recebendo resíduos de 50 casas.', status: 'in_progress' },
+      { id: 'demo-c02-m3', title: 'Casa de sementes', description: 'Banco comunitário de sementes crioulas aberto ao bairro.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c03',
+    slug: 'demo-espaco-digital-jovens-belem',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Espaço digital para jovens em Belém',
+    subtitle: 'Laboratório de informática com internet de qualidade, mentoria e trilha de emprego para a periferia de Belém.',
+    category: 'comunidades',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Instituto Conecta Belém',
+    location: 'Belém, PA',
+    currency: 'BRL',
+    goal_amount_minor: 3200000,
+    confirmed_amount_minor: 1312000,
+    confirmed_count: 87,
+    cover_image_url: '/demo/campaigns/demo-espaco-digital-jovens-belem.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-conecta-belem',
+    organization_slug: 'instituto-conecta-belem',
+    organization_name: 'Instituto Conecta Belém',
+    organization_type: 'instituto',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-03-20T23:59:00-03:00',
+    story:
+      'Na ilha do Combú, muitos jovens fazem trabalho escolar pelo celular, em franquia de dados, em pé num barranco para pegar sinal. O Instituto Conecta Belém quer abrir o primeiro laboratório digital do bairro: dez computadores recondicionados, internet via fibra e um cronograma de aulas abertas.\n\nO espaço vai funcionar à tarde para o reforço escolar e à noite para a trilha profissionalizante: pacotes de escritório, noções de design, programação básica e preparação para entrevistas, com mentorias de profissionais da região.\n\nOrçamos computadores com um workshop de recondicionamento local, o que reduz o custo por máquina e ainda gera renda aqui dentro. A meta cobre também 12 meses de internet, energia e um jovem do próprio bairro como monitor bolsista.',
+    whatsapp_summary:
+      'Laboratório digital para os jovens do Combú, em Belém: computadores, internet e mentoria profissionalizante. Apoie a campanha no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-espaco-digital-jovens-belem.webp', alt: 'Jovens em computadores no laboratório comunitário' },
+      { src: '/demo/campaigns/g-espaco-digital.webp', alt: 'Mentor orientando aluna na tela' },
+      { src: '/demo/cats/cat-educacao.webp', alt: 'Sala de aula comunitária' },
+    ],
+    updates: [
+      {
+        id: 'demo-c03-u1',
+        title: 'Sala cedida pela paróquia confirmada',
+        body: 'Conseguimos a sala no centro do bairro, com ventilação natural e espaço para dez estações. A reforma leve começa em janeiro.',
+        created_at: '2026-12-12T11:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c03-m1', title: 'Sala e mobiliário', description: 'Cessão do espaço, mesas e cadeiras doadas.', status: 'achieved' },
+      { id: 'demo-c03-m2', title: 'Dez estações de trabalho', description: 'Computadores recondicionados com garantia local.', status: 'in_progress' },
+      { id: 'demo-c03-m3', title: 'Trilha profissionalizante', description: 'Turma noturna com mentorias e simulação de entrevistas.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c04',
+    slug: 'demo-renovacao-salao-igreja-paz',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Renovação do salão comunitário da Igreja da Paz',
+    subtitle: 'O salão que abriga celas de apoio, aulas e festas do bairro precisa de piso, pintura e cozinha nova.',
+    category: 'igrejas',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Comunidade Igreja da Paz',
+    location: 'Fortaleza, CE',
+    currency: 'BRL',
+    goal_amount_minor: 3800000,
+    confirmed_amount_minor: 2090000,
+    confirmed_count: 102,
+    cover_image_url: '/demo/campaigns/demo-renovacao-salao-igreja-paz.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-igreja-paz',
+    organization_slug: 'comunidade-igreja-da-paz',
+    organization_name: 'Comunidade Igreja da Paz',
+    organization_type: 'igreja',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-01-31T23:59:00-03:00',
+    story:
+      'O salão da Igreja da Paz é mais um salão de bairro do que um salão de igreja: de segunda a sábado ele abriga reforço escolar, grupo de idosos, aulas de violão, reunião do conselho tutelar e as festas juninas que todo mundo marca no calendário.\n\nDepois de trinta anos de uso intenso, o piso quebrou em placas, a cozinha improvisada não passa na vistoria da vigilância e o forro de madeira acumulou cupim. A renovação vai instalar piso de alta resistência, forro tratado, cozinha licenciada com fogão industrial e acessibilidade completa, com rampa e banheiro adaptado.\n\nA obra foi dividida em três etapas independentes, cada uma com sua planilha e seu responsável, para que a comunidade acompanhe e use o salão entre uma etapa e outra.',
+    whatsapp_summary:
+      'O salão da Igreja da Paz vai ser renovado para continuar recebendo aulas, grupo de idosos e as festas do bairro. Conheça a campanha no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-renovacao-salao-igreja-paz.webp', alt: 'Voluntários pintando o salão comunitário' },
+      { src: '/demo/campaigns/g-renovacao-igreja.webp', alt: 'Pincéis e tinta na reforma do salão' },
+      { src: '/demo/cats/cat-igrejas.webp', alt: 'Interior de igreja comunitária' },
+    ],
+    updates: [
+      {
+        id: 'demo-c04-u1',
+        title: 'Etapa 1 concluída: demolição e forro',
+        body: 'O forro antigo foi substituído e o tratamento contra cupim concluído. Os tijolos doados pela vizinhança já estão no pátio para a cozinha.',
+        created_at: '2026-12-16T14:00:00-03:00',
+      },
+      {
+        id: 'demo-c04-u2',
+        title: 'Bazar beneficente somou R$ 1.200',
+        body: 'O bazar do domingo arrecadou mais de mil reais, registrados na campanha. Cada gasto sai com nota fiscal publicada nas atualizações.',
+        created_at: '2026-12-21T19:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c04-m1', title: 'Forro e tratamento', description: 'Substituição do forro de madeira e tratamento anticupim.', status: 'achieved' },
+      { id: 'demo-c04-m2', title: 'Piso e acessibilidade', description: 'Piso novo, rampa de acesso e banheiro adaptado.', status: 'in_progress' },
+      { id: 'demo-c04-m3', title: 'Cozinha licenciada', description: 'Cozinha com fogão industrial em alvenaria, apta à vistoria.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c05',
+    slug: 'demo-apoio-alimentar-mesa-fraterna',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Projeto de apoio alimentar Mesa Fraterna',
+    subtitle: 'Toda semana, 150 cestas montadas com aporte dos vizinhos e entregues com a dignidade de quem recebe um presente.',
+    category: 'igrejas',
+    visibility: 'public',
+    campaign_type: 'permanent',
+    status: 'active',
+    beneficiary_name: 'Paróquia São João Batista',
+    location: 'Juiz de Fora, MG',
+    currency: 'BRL',
+    goal_amount_minor: null,
+    confirmed_amount_minor: 986000,
+    confirmed_count: 342,
+    cover_image_url: '/demo/campaigns/demo-apoio-alimentar-mesa-fraterna.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-mesa-fraterna',
+    organization_slug: 'paroquia-sao-joao-batista',
+    organization_name: 'Paróquia São João Batista',
+    organization_type: 'igreja',
+    organization_verified_status: 'unverified',
+    ends_at: null,
+    story:
+      'A Mesa Fraterna nasceu num domingo de quaresma, quando a fila da marmita dobrou. Hoje é um sistema de bairro: padarias cedem pães, feirantes separam frutas, e uma rede de 30 cozinheiras voluntárias monta, toda sexta, 150 cestas com arroz, feijão, óleo, ovos, hortaliça e um bilhete escrito à mão.\n\nNão entregamos só comida. O cadastro da fila passa por assistentes sociais voluntárias que identificam também quem precisa de encaminhamento de saúde, remédio de uso contínuo ou vaga na oficina de costura da paróquia.\n\nComo iniciativa permanente, a campanha cobre o que não vem de doação: o complemento da proteína, o gás das cozinhas, o transporte das entregas e o custeio do estoque de emergência. O relatório de cestas entregues sai todo mês com nome, quantidade e bairro.',
+    whatsapp_summary:
+      'A Mesa Fraterna monta 150 cestas por semana com ajuda dos vizinhos. Apoio recorrente vira gás, feijão e dignidade na mesa. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-apoio-alimentar-mesa-fraterna.webp', alt: 'Voluntárias montando cestas de alimentos' },
+      { src: '/demo/campaigns/g-apoio-alimentar.webp', alt: 'Cesta de alimentos com hortaliças frescas' },
+      { src: '/demo/cats/cat-associacoes.webp', alt: 'Voluntários organizando doações' },
+    ],
+    updates: [
+      {
+        id: 'demo-c05-u1',
+        title: 'Relatório de novembro: 597 cestas',
+        body: 'Em novembro entregamos 597 cestas em 11 bairros, com 214 famílias cadastradas ativas e 41 novos encaminhamentos de saúde.',
+        created_at: '2026-12-05T08:00:00-03:00',
+      },
+      {
+        id: 'demo-c05-u2',
+        title: 'Nova parceria com a feira do bairro',
+        body: 'Três feirantes passaram a separar, às segundas, a banana e a verdura que não foram vendidas. Entram fresquinhas na cesta de sexta.',
+        created_at: '2026-12-19T17:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c05-m1', title: 'Rede de 30 cozinheiras', description: 'Escala estável de voluntárias nas sextas-feiras.', status: 'achieved' },
+      { id: 'demo-c05-m2', title: 'Estoque de emergência', description: 'Reserva para 300 cestas em caso de chuva forte ou crise.', status: 'in_progress' },
+      { id: 'demo-c05-m3', title: 'Oficina de costura vinculada', description: 'Encaminhamento de costureiras e renda complementar às famílias.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c06',
+    slug: 'demo-encontro-jovens-familias-esperanca',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Encontro de jovens e famílias — Retiro Esperança',
+    subtitle: 'Três dias de convivência, oficinas e esporte para 120 jovens e suas famílias no Vale do Cataventos.',
+    category: 'igrejas',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Comunidade Esperança Viva',
+    location: 'Campinas, SP',
+    currency: 'BRL',
+    goal_amount_minor: 1500000,
+    confirmed_amount_minor: 1365000,
+    confirmed_count: 118,
+    cover_image_url: '/demo/campaigns/demo-encontro-jovens-familias-esperanca.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-esperanca-viva',
+    organization_slug: 'comunidade-esperanca-viva',
+    organization_name: 'Comunidade Esperança Viva',
+    organization_type: 'igreja',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-01-17T23:59:00-03:00',
+    story:
+      'O Retiro Esperança é o único passeio do ano para muitos jovens do nosso distrito. São três dias de camping no Vale do Cataventos, com oficina de percussão, gincana esportiva, roda de conversa sobre futuro e projeto de vida, e uma noite cultural em que cada família apresenta algo do seu bairro.\n\nO valor por participante é baixo porque tudo é coletivo: ônibus fretado dividido, comida feita pelos próprios grupos e barracas emprestadas pelo clube de camping parceiro. A campanha cobre o transporte, a alimentação completa dos três dias, materiais das oficinas e um kit de primeiros socorros para cada base.\n\nA regra do retiro é antiga: nenhum jovem fica de fora por falta de dinheiro. As vagas são reservadas primeiro para quem nunca saiu do distrito.',
+    whatsapp_summary:
+      'O Retiro Esperança leva 120 jovens e suas famílias para 3 dias de oficinas, esporte e convivência. Falta pouco para fechar a meta. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-encontro-jovens-familias-esperanca.webp', alt: 'Famílias reunidas ao entardecer no retiro' },
+      { src: '/demo/campaigns/g-retiro-esperanca.webp', alt: 'Roda de conversa com jovens no acampamento' },
+      { src: '/demo/cats/cat-igrejas.webp', alt: 'Confraternização da comunidade' },
+    ],
+    updates: [
+      {
+        id: 'demo-c06-u1',
+        title: 'Inscrições esgotadas em 4 dias',
+        body: 'As 120 vagas foram preenchidas em quatro dias. Montamos lista de espera e conseguimos 20 barracas emprestadas extras.',
+        created_at: '2026-12-08T20:00:00-03:00',
+      },
+      {
+        id: 'demo-c06-u2',
+        title: 'Frota e cardápio fechados',
+        body: 'Três ônibus confirmados e cardápio validado com nutricionista voluntária, com opções para restrições alimentares.',
+        created_at: '2026-12-20T15:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c06-m1', title: 'Inscrições e listas', description: '120 jovens inscritos, lista de espera e autorizações assinadas.', status: 'achieved' },
+      { id: 'demo-c06-m2', title: 'Logística do acampamento', description: 'Transporte, alimentação e bases de primeiros socorros.', status: 'in_progress' },
+      { id: 'demo-c06-m3', title: 'Noite cultural', description: 'Apresentações das famílias e gravação do memorial do encontro.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c07',
+    slug: 'demo-reconstrucao-casa-familia-silva',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Reconstrução da casa da família Silva',
+    subtitle: 'Depois do desabamento, vizinhos organizaram a reconstrução: laje, alvenaria e telhado novo para Dona Marta e os netos.',
+    category: 'familias',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Família Silva',
+    location: 'Curitiba, PR',
+    currency: 'BRL',
+    goal_amount_minor: 6000000,
+    confirmed_amount_minor: 2820000,
+    confirmed_count: 173,
+    cover_image_url: '/demo/campaigns/demo-reconstrucao-casa-familia-silva.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-vizinhos-uniao',
+    organization_slug: 'vizinhos-do-bairro-uniao',
+    organization_name: 'Vizinhos do Bairro União',
+    organization_type: 'comite',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-04-05T23:59:00-03:00',
+    story:
+      'A casa da Dona Marta, no Bairro União, era o ponto de referência da rua: a varanda onde os netos faziam lição, o fogão a lenha que rendia bolo pros vizinhos. O temporal de novembro comprometeu a estrutura e o desabamento de parte da laje deixou a família dividida entre parentes.\n\nA frente de reconstrução foi montada pelos próprios vizinhos, com um mestre de obras aposentado conduzindo a obra e um engenheiro da região doando o laudo e o acompanhamento técnico. O projeto reconstrói a área danificada, faz a viga de contenção que faltava e sobe telhado novo com calha ampliada.\n\nA família Silva acompanha cada etapa e a campanha publica notas e fotos semanais. A mão de obra é remunerada; os vizinhos entram nos mutirões de fins de semana.',
+    whatsapp_summary:
+      'A casa da família Silva desabou parcialmente no temporal. Vizinhos organizaram a reconstrução completa. Ajude a fechar a laje no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-reconstrucao-casa-familia-silva.webp', alt: 'Família e vizinhos na reconstrução da casa' },
+      { src: '/demo/campaigns/g-reconstrucao-casa.webp', alt: 'Alvenaria e andaime na obra da casa' },
+      { src: '/demo/cats/cat-familias.webp', alt: 'Família brasileira reunida' },
+    ],
+    updates: [
+      {
+        id: 'demo-c07-u1',
+        title: 'Contenção e fundação prontas',
+        body: 'A viga de contenção foi executada conforme o projeto do engenheiro voluntário. As fotos do ensaio de carga estão nas atualizações da campanha.',
+        created_at: '2026-12-11T10:00:00-03:00',
+      },
+      {
+        id: 'demo-c07-u2',
+        title: 'Mutirão de tijolos',
+        body: 'Mais de 40 vizinhos participaram do mutirão de sábado. Levantamos as paredes da cozinha e do quarto dos netos.',
+        created_at: '2026-12-23T21:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c07-m1', title: 'Laudo e projeto', description: 'Vistoria técnica, projeto de contenção e autorização.', status: 'achieved' },
+      { id: 'demo-c07-m2', title: 'Alvenaria e laje', description: 'Reconstrução das áreas danificadas com contenção estrutural.', status: 'in_progress' },
+      { id: 'demo-c07-m3', title: 'Telhado e pintura', description: 'Cobertura nova com calha ampliada e acabamento interno.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c08',
+    slug: 'demo-apoio-familia-dona-rosa',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Apoio à família de Dona Rosa',
+    subtitle: 'Seu esposo enfrenta tratamento contínuo; a renda da família caiu pela metade. Vizinhos seguram as contas por 4 meses.',
+    category: 'familias',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Família Ferreira',
+    location: 'Salvador, BA',
+    currency: 'BRL',
+    goal_amount_minor: 2400000,
+    confirmed_amount_minor: 1704000,
+    confirmed_count: 96,
+    cover_image_url: '/demo/campaigns/demo-apoio-familia-dona-rosa.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-comite-jardim-flores',
+    organization_slug: 'comite-solidario-jardim-das-flores',
+    organization_name: 'Comitê Solidário Jardim das Flores',
+    organization_type: 'comite',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-02-26T23:59:00-03:00',
+    story:
+      'Dona Rosa cuida da casa, dos netos e do esposo Severino, que desde junho faz diálise três vezes por semana. Com o tratamento, o trabalho de Severino como pintor parou e a renda da família caiu pela metade. O aluguel atrasou uma vez — e foi aí que o Comitê Jardim das Flores entrou.\n\nA campanha é simples e com prazo: segurar aluguel, luz, água e gás por quatro meses, enquanto Dona Rosa organiza a documentação do Severino no serviço social da clínica e a filha mais velha conclui o curso de auxiliar administrativo que começa em fevereiro.\n\nNada é entregue em dinheiro: as contas são pagas diretamente pelo comitê, com comprovantes anexados às atualizações, e a cesta básica complementar sai da própria rede de doações do bairro.',
+    whatsapp_summary:
+      'Enquanto Severino faz diálise, a renda da família caiu pela metade. O comitê do bairro vai segurar aluguel e contas por 4 meses. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-apoio-familia-dona-rosa.webp', alt: 'Vizinhos entregando mantimentos na porta de casa' },
+      { src: '/demo/campaigns/g-apoio-familia.webp', alt: 'Cesta e compras básicas na mesa da cozinha' },
+      { src: '/demo/cats/cat-familias.webp', alt: 'Momento em família' },
+    ],
+    updates: [
+      {
+        id: 'demo-c08-u1',
+        title: 'Janeiro garantido',
+        body: 'Com os apoios recebidos, o aluguel e as contas de janeiro estão quitados. Comprovantes publicados na galeria da campanha.',
+        created_at: '2026-12-18T09:30:00-03:00',
+      },
+      {
+        id: 'demo-c08-u2',
+        title: 'Vaga no transporte solidário',
+        body: 'Conseguimos vaga para o Severino no transporte solidário da clínica, reduzindo o custo das viagens de diálise.',
+        created_at: '2026-12-26T12:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c08-m1', title: 'Contas de janeiro', description: 'Aluguel, luz, água e gás do primeiro mês.', status: 'achieved' },
+      { id: 'demo-c08-m2', title: 'Meses 2 e 3', description: 'Sustentação das contas enquanto a família reorganiza a renda.', status: 'in_progress' },
+      { id: 'demo-c08-m3', title: 'Encaminhamento social', description: 'Documentação, benefícios e conclusão do curso da filha.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c09',
+    slug: 'demo-acessibilidade-inclusao-viver',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Projeto de acessibilidade e inclusão Viver',
+    subtitle: 'Rampas, corrimãos e adaptações domiciliares para 8 pessoas com deficiência motora no bairro.',
+    category: 'familias',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Associação Viver Sem Barreiras',
+    location: 'Porto Alegre, RS',
+    currency: 'BRL',
+    goal_amount_minor: 2750000,
+    confirmed_amount_minor: 907500,
+    confirmed_count: 64,
+    cover_image_url: '/demo/campaigns/demo-acessibilidade-inclusao-viver.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-viver-sem-barreiras',
+    organization_slug: 'associacao-viver-sem-barreiras',
+    organization_name: 'Associação Viver Sem Barreiras',
+    organization_type: 'associacao',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-03-31T23:59:00-03:00',
+    story:
+      'A cadeira de rodas cabe na porta de casa do seu Waldemar, mas a casa não colabora: três degraus na entrada, banheiro apertado e o quarto no fundo do corredor. A história se repete em oito casas do bairro atendidas pela Associação Viver Sem Barreiras.\n\nO projeto Viver faz a adaptação domiciliar completa, com projeto de cada casa desenhado por arquitetas voluntárias: rampa de acesso, alargamento de portas, barras de apoio e, quando necessário, a troca do box pelo banho rebaixado. Tudo com medição, obra limpa e acompanhamento da terapeuta ocupacional.\n\nA meta cobre materiais, frete e a equipe de obra especializada para as oito casas. A associação acompanha por um ano depois da entrega, medindo quedas evitadas e autonomia conquistada — e é esse dado que vai nas próximas atualizações.',
+    whatsapp_summary:
+      'Rampas e adaptações domiciliares para 8 pessoas com deficiência no bairro, com projeto de arquitetura voluntária. Apoie o projeto Viver no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-acessibilidade-inclusao-viver.webp', alt: 'Homem em cadeira de rodas testando rampa nova' },
+      { src: '/demo/campaigns/g-acessibilidade.webp', alt: 'Instalação de corrimão e adaptação de porta' },
+      { src: '/demo/cats/cat-familias.webp', alt: 'Família apoiando a inclusão' },
+    ],
+    updates: [
+      {
+        id: 'demo-c09-u1',
+        title: 'Casa 1 entregue: a rampa do seu Waldemar',
+        body: 'Primeira adaptação entregue. Seu Waldemar entrou sozinho em casa pela primeira vez em dois anos. O vídeo da chegada está nas redes da associação.',
+        created_at: '2026-12-13T18:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c09-m1', title: '8 projetos domiciliares', description: 'Levantamentos e plantas assinados por arquitetas voluntárias.', status: 'achieved' },
+      { id: 'demo-c09-m2', title: 'Obras das casas 2 a 5', description: 'Rampas, portas alargadas e barras de apoio.', status: 'in_progress' },
+      { id: 'demo-c09-m3', title: 'Acompanhamento de 12 meses', description: 'Visitas da terapeuta ocupacional e medição de autonomia.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c10',
+    slug: 'demo-renovacao-abrigo-patas',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Renovação do abrigo Patas do Amanhã',
+    subtitle: 'Novas baias, clínica de saúde e área de passeio para 120 cães e gatos resgatados em Goiânia.',
+    category: 'protecao-animal',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Abrigo Patas do Amanhã',
+    location: 'Goiânia, GO',
+    currency: 'BRL',
+    goal_amount_minor: 4000000,
+    confirmed_amount_minor: 2320000,
+    confirmed_count: 188,
+    cover_image_url: '/demo/campaigns/demo-renovacao-abrigo-patas.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-patas-amanha',
+    organization_slug: 'patas-do-amanha',
+    organization_name: 'Patas do Amanhã',
+    organization_type: 'ong',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-02-15T23:59:00-03:00',
+    story:
+      'O Patas do Amanhã resgata, trata e encaminha para adoção cerca de 400 animais por ano. O abrigo, porém, foi erguido às pressas há seis anos, em estrutura improvisada: baias de madeira, piso de terra batida e uma enfermaria que é um corredor coberto com lona.\n\nA renovação troca as baias por módulos de alvenaria com solário, instala piso drenante que elimina o barro no inverno, constrói uma enfermaria isolada com box de observação e reforma a área de passeio com sombrite e bebedouros automáticos.\n\nQuem visita o abrigo conhece o plano completo, quadro por quadro. A mão de obra conta com parceiros da construção civil da região e todo material tem nota e prestação semanal na campanha.',
+    whatsapp_summary:
+      'O abrigo Patas do Amanhã cuida de 120 resgatados e vai ganhar baias novas, enfermaria e área de passeio digna. Apoie no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-renovacao-abrigo-patas.webp', alt: 'Voluntários passeando cães no abrigo renovado' },
+      { src: '/demo/campaigns/g-abrigo-patas.webp', alt: 'Baias novas com solário no abrigo' },
+      { src: '/demo/cats/cat-protecao-animal.webp', alt: 'Voluntária com filhote resgatado' },
+    ],
+    updates: [
+      {
+        id: 'demo-c10-u1',
+        title: 'Enfermaria fora do papel',
+        body: 'A enfermaria isolada começou a ser levantada. Com ela, animais em observação não precisam mais dividir o corredor de entrada do abrigo.',
+        created_at: '2026-12-15T17:00:00-03:00',
+      },
+      {
+        id: 'demo-c10-u2',
+        title: 'Feirinha de adoção bate recorde',
+        body: 'A feirinha de dezembro encaminhou 34 animais para adoção responsável, recorde histórico do abrigo, com entrevista e visita de acompanhamento.',
+        created_at: '2026-12-22T20:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c10-m1', title: 'Enfermaria isolada', description: 'Box de observação com controle de temperatura.', status: 'in_progress' },
+      { id: 'demo-c10-m2', title: 'Baias com solário', description: 'Módulos de alvenaria substituindo as baias de madeira.', status: 'planned' },
+      { id: 'demo-c10-m3', title: 'Área de passeio', description: 'Sombrite, bebedouros automáticos e piso drenante.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c11',
+    slug: 'demo-alimentacao-cares-focinhos',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Campanha de alimentação e cuidados Focinhos Felizes',
+    subtitle: 'Ração, vermífugos e veterinário voluntário para 180 animais sob tutela de protetores de Teresina.',
+    category: 'protecao-animal',
+    visibility: 'public',
+    campaign_type: 'permanent',
+    status: 'active',
+    beneficiary_name: 'Focinhos Felizes',
+    location: 'Teresina, PI',
+    currency: 'BRL',
+    goal_amount_minor: null,
+    confirmed_amount_minor: 792000,
+    confirmed_count: 276,
+    cover_image_url: '/demo/campaigns/demo-alimentacao-cares-focinhos.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-focinhos-felizes',
+    organization_slug: 'focinhos-felizes',
+    organization_name: 'Focinhos Felizes',
+    organization_type: 'associacao',
+    organization_verified_status: 'unverified',
+    ends_at: null,
+    story:
+      'Em Teresina, onde o calor chega aos 40 graus, a rede Focinhos Felizes sustenta 180 animais distribuídos em 22 casas de protetoras independentes. Nenhuma delas recebe salário: todas gastam do próprio bolso e, quando falta, a ração da semana entra em risco.\n\nEsta é uma campanha permanente de custeio: mantém a ração mensal, o vermífugo em data certa, a vacina que chega no posto parceiro e o fundo veterinário de emergência para atropelamentos e intoxicações, tão comuns na periferia.\n\nCada apoio vira um item comprovado: compramos em atacado de feira, publicamos notas e dividimos entre as casas conforme o número de animais de cada uma. O painel mensal traz quantidade comprada, preço e distribuição — quem apoia sabe exatamente qual tigela vai encher.',
+    whatsapp_summary:
+      'Apoio recorrente sustenta a ração, vermífugos e o fundo veterinário de emergência para 180 animais em Teresina. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-alimentacao-cares-focinhos.webp', alt: 'Voluntária alimentando gatos e cães resgatados' },
+      { src: '/demo/campaigns/g-focinhos-felizes.webp', alt: 'Tigelas de ração na fila de alimentação' },
+      { src: '/demo/cats/cat-protecao-animal.webp', alt: 'Cuidado com animal resgatado' },
+    ],
+    updates: [
+      {
+        id: 'demo-c11-u1',
+        title: 'Compra de dezembro concluída',
+        body: 'Foram 2,4 toneladas de ração distribuídas nas 22 casas da rede, com nota fiscal e mapa de entrega publicados.',
+        created_at: '2026-12-17T14:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c11-m1', title: 'Ração garantida', description: 'Compra mensal em atacado com distribuição entre protetoras.', status: 'achieved' },
+      { id: 'demo-c11-m2', title: 'Fundo veterinário de emergência', description: 'Reserva para atendimentos urgentes 24h.', status: 'in_progress' },
+      { id: 'demo-c11-m3', title: 'Mutirão de vacinação', description: 'Campanha anual para os 180 animais da rede.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c12',
+    slug: 'demo-adocao-responsavel-lar-animal',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Projeto de adoção responsável Lar Animal',
+    subtitle: 'Feiras de adoção com entrevista, castração inclusa e acompanhamento de 6 meses após a entrega.',
+    category: 'protecao-animal',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Lar Animal Natal',
+    location: 'Natal, RN',
+    currency: 'BRL',
+    goal_amount_minor: 1200000,
+    confirmed_amount_minor: 984000,
+    confirmed_count: 143,
+    cover_image_url: '/demo/campaigns/demo-adocao-responsavel-lar-animal.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-lar-animal',
+    organization_slug: 'lar-animal-natal',
+    organization_name: 'Lar Animal Natal',
+    organization_type: 'ong',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-03-08T23:59:00-03:00',
+    story:
+      'Adoção responsável não termina quando o animal sai do abrigo — começa aí. O Lar Animal Natal organiza quatro feiras de adoção por ano, mas o coração do projeto é o protocolo que envolve cada entrega: entrevista de perfil, visita à casa, termo de compromisso, microchip, primeira vacina e castração incluída.\n\nA campanha financia seis meses do protocolo: castrações (que é onde a fila trava), chips, kits de boas-vindas com guia de cuidado e as visitas de acompanhamento que reduzem dramaticamente os índices de devolução.\n\nCada adotante sai com a cartilha e o contato direto da equipe. Se a adaptação não der certo, o animal volta para o abrigo com transporte pago — nunca para a rua.',
+    whatsapp_summary:
+      'Adoção responsável com castração, microchip e acompanhamento de 6 meses em Natal. Apoie o Lar Animal no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-adocao-responsavel-lar-animal.webp', alt: 'Família abraçando o cachorro recém-adotado' },
+      { src: '/demo/campaigns/g-adocao-lar-animal.webp', alt: 'Voluntária com prancheta de adoção no abrigo' },
+      { src: '/demo/cats/cat-protecao-animal.webp', alt: 'Cuidado pós-adoção' },
+    ],
+    updates: [
+      {
+        id: 'demo-c12-u1',
+        title: '42 castrações no convênio',
+        body: 'Fechamos o convênio semestral com a clínica parceira: 42 castrações cobertas pela campanha, zerando a fila de espera.',
+        created_at: '2026-12-19T11:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c12-m1', title: 'Convênio de castração', description: 'Contrato semestral com clínica veterinária parceira.', status: 'achieved' },
+      { id: 'demo-c12-m2', title: 'Kits de boas-vindas', description: 'Cartilha, guia de cuidado e primeira cesta de ração.', status: 'in_progress' },
+      { id: 'demo-c12-m3', title: 'Acompanhamento de 6 meses', description: 'Visitas e suporte à adaptação com taxa de devolução perto de zero.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c13',
+    slug: 'demo-biblioteca-comunitaria-lendo-junto',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Biblioteca comunitária Lendo Junto',
+    subtitle: 'Acervo, mobiliário e sarau mensal para a primeira biblioteca aberta do Jardim Peri-Peri.',
+    category: 'educacao',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Movimento Lendo Junto',
+    location: 'São Paulo, SP',
+    currency: 'BRL',
+    goal_amount_minor: 2000000,
+    confirmed_amount_minor: 1480000,
+    confirmed_count: 205,
+    cover_image_url: '/demo/campaigns/demo-biblioteca-comunitaria-lendo-junto.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-lendo-junto',
+    organization_slug: 'movimento-lendo-junto',
+    organization_name: 'Movimento Lendo Junto',
+    organization_type: 'coletivo',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-01-25T23:59:00-03:00',
+    story:
+      'A biblioteca Lendo Junto funciona numa sala cedida pela associação de moradores, com 600 livros doados e três clubes de leitura que lotam. Falta o essencial: estantes de aço, tapete de leitura infantil, iluminação adequada e um acervo planejado — hoje os clássicos chegam por doação aleatória e faltam os livros que as crianças de verdade pedem.\n\nA campanha compra 400 títulos curados com professoras da rede pública, priorizando literatura infantil e juvenil negra, indígena e periférica, além de quadrinhos e livros em braile para as duas alunas cegas do bairro.\n\nO sarau mensal, com microfone aberto e roda de poemas, fecha cada mês de funcionamento. A biblioteca é gratuita, aberta seis dias por semana e movida por 14 voluntários com escala publicada na porta.',
+    whatsapp_summary:
+      'A primeira biblioteca comunitária do Jardim Peri-Peri precisa de acervo curado e estantes. Ajude a fechar a meta no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-biblioteca-comunitaria-lendo-junto.webp', alt: 'Crianças lendo livros no tapete da biblioteca' },
+      { src: '/demo/campaigns/g-biblioteca.webp', alt: 'Estantes de madeira com acervo infantil' },
+      { src: '/demo/cats/cat-educacao.webp', alt: 'Sala de aula comunitária' },
+    ],
+    updates: [
+      {
+        id: 'demo-c13-u1',
+        title: 'Lista curada com as professoras',
+        body: 'A lista de 400 títulos foi fechada com as professoras da EMEF do bairro, incluindo 40 livros em braile e uma seção de quadrinhos.',
+        created_at: '2026-12-09T16:00:00-03:00',
+      },
+      {
+        id: 'demo-c13-u2',
+        title: 'Sarau de dezembro cheio',
+        body: 'Sarau de encerramento com 90 pessoas na sala cedida. Sete moradores estrearam no microfone aberto.',
+        created_at: '2026-12-21T22:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c13-m1', title: 'Curadoria do acervo', description: '400 títulos escolhidos com a rede pública do bairro.', status: 'achieved' },
+      { id: 'demo-c13-m2', title: 'Mobiliário e iluminação', description: 'Estantes de aço, tapete infantil e luminárias.', status: 'in_progress' },
+      { id: 'demo-c13-m3', title: 'Saraus mensais', description: 'Roda de poemas e microfone aberto na última sexta do mês.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c14',
+    slug: 'demo-formacao-tecnologica-jovens-code',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Formação tecnológica para jovens — Trilha Code',
+    subtitle: 'Turma de 30 jovens em lógica de programação, front-end e primeiro emprego tech na Zona Leste.',
+    category: 'educacao',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Trilha Code',
+    location: 'Manaus, AM',
+    currency: 'BRL',
+    goal_amount_minor: 3500000,
+    confirmed_amount_minor: 1365000,
+    confirmed_count: 92,
+    cover_image_url: '/demo/campaigns/demo-formacao-tecnologica-jovens-code.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-trilha-code',
+    organization_slug: 'trilha-code',
+    organization_name: 'Trilha Code',
+    organization_type: 'instituto',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-04-15T23:59:00-03:00',
+    story:
+      'A Trilha Code nasceu dentro de uma escola municipal da Zona Leste de Manaus, quando três programadores locais começaram a dar oficina voluntária no contraturno. A demanda foi tão grande que virou instituto com metodologia própria: 14 semanas de lógica, HTML, CSS, JavaScript e projeto final em grupo para um comércio do bairro.\n\nA turma tem 30 vagas, computador por aluno, apostila impressa (porque internet cai e caderno não), transporte solidário e lanche garantido — quem tem fome não aprende. No fim, acontece a feira de talentos com empresas parceiras que já contrataram 9 ex-alunos como aprendizes e júniores.\n\nA campanha cobre toda a turma: instrutores, monitor bolsista, material, lanches e a logística da feira de contratação.',
+    whatsapp_summary:
+      'A Trilha Code forma 30 jovens da Zona Leste de Manaus em programação e conecta ao primeiro emprego tech. Apoie no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-formacao-tecnologica-jovens-code.webp', alt: 'Jovens programando em laptops na sala de aula' },
+      { src: '/demo/campaigns/g-trilha-code.webp', alt: 'Código na tela durante a oficina' },
+      { src: '/demo/cats/cat-crowdfunding.webp', alt: 'Makers colaborando em projeto' },
+    ],
+    updates: [
+      {
+        id: 'demo-c14-u1',
+        title: 'Inscrições abertas',
+        body: 'As 30 vagas da turma 2027 estão abertas na escola parceira. Metade das vagas é reservada para meninas.',
+        created_at: '2026-12-10T13:00:00-04:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c14-m1', title: 'Turma e logística', description: '30 alunos matriculados com computador individual.', status: 'in_progress' },
+      { id: 'demo-c14-m2', title: '14 semanas de trilha', description: 'Lógica, front-end e projeto real para comércio local.', status: 'planned' },
+      { id: 'demo-c14-m3', title: 'Feira de talentos', description: 'Encontro de contratação com empresas parceiras.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c15',
+    slug: 'demo-festival-cultural-independente',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Festival cultural independente Raízes do Vale',
+    subtitle: 'Palco aberto, feira de produtores e mostra de cinema de periferia nas ruas do Vale Histórico.',
+    category: 'projetos',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Coletivo Raízes do Vale',
+    location: 'Registro, SP',
+    currency: 'BRL',
+    goal_amount_minor: 2500000,
+    confirmed_amount_minor: 1525000,
+    confirmed_count: 159,
+    cover_image_url: '/demo/campaigns/demo-festival-cultural-independente.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-raizes-vale',
+    organization_slug: 'coletivo-raizes-do-vale',
+    organization_name: 'Coletivo Raízes do Vale',
+    organization_type: 'coletivo',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-02-28T23:59:00-03:00',
+    story:
+      'O Raízes do Vale é um festival de rua, gratuito, feito por quem faz cultura no Vale Histórico o ano inteiro: bandas locais, quadrilhas, poetas da palavra falada, cineastas de celular e as cozinheiras do concurso de bolinho de bacalhau da vovó Zilda.\n\nA terceira edição ocupa a praça central por dois dias, com palco aberto sem curadoria cobrada, feira de produtores com 40 barracas, mostra de cinema de periferia com tela inflável e oficina de produção cultural para 20 adolescentes.\n\nTodo o dinheiro entra na campanha e sai em prestação: som, luz, estrutura, transporte dos artistas e cachês que, mesmo simbólicos, fazem diferença na renda da cultura local. O relatório pós-festival sai em março, com balanço de público e fotos de cada apresentação.',
+    whatsapp_summary:
+      'O Festival Raízes do Vale ocupa a praça central com palco aberto, feira e cinema de periferia. Apoie a cultura do Vale no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-festival-cultural-independente.webp', alt: 'Plateia dançando no festival cultural noturno' },
+      { src: '/demo/campaigns/g-festival-raizes.webp', alt: 'Palco iluminado com músicos locais' },
+      { src: '/demo/cats/cat-projetos.webp', alt: 'Roda de capoeira na comunidade' },
+    ],
+    updates: [
+      {
+        id: 'demo-c15-u1',
+        title: 'Inscrições do palco aberto somam 71 números',
+        body: 'As inscrições do palco aberto receberam 71 propostas de sete cidades do vale. A programação sai em janeiro.',
+        created_at: '2026-12-18T19:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c15-m1', title: 'Curadoria aberta', description: 'Inscrições de artistas da região sem custo de participação.', status: 'achieved' },
+      { id: 'demo-c15-m2', title: 'Estrutura do evento', description: 'Palco, som, luz, tela inflável e 40 barracas da feira.', status: 'in_progress' },
+      { id: 'demo-c15-m3', title: 'Oficina de produção cultural', description: 'Formação de 20 adolescentes com certificado.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c16',
+    slug: 'demo-equipamentos-equipe-juvenil',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Equipamentos para a equipe juvenil União Esporte',
+    subtitle: 'Uniformes completos, bolas de treino e chuteiras solidárias para 22 atletas de um projeto social de BH.',
+    category: 'desporto-ambiente',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'União Esporte Clube Juvenil',
+    location: 'Belo Horizonte, MG',
+    currency: 'BRL',
+    goal_amount_minor: 1650000,
+    confirmed_amount_minor: 1452000,
+    confirmed_count: 121,
+    cover_image_url: '/demo/campaigns/demo-equipamentos-equipe-juvenil.webp',
+    is_featured: true,
+    is_demo: true,
+    organization_id: 'demo-org-uniao-esporte',
+    organization_slug: 'uniao-esporte-clube-juvenil',
+    organization_name: 'União Esporte Clube Juvenil',
+    organization_type: 'associacao',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-01-20T23:59:00-03:00',
+    story:
+      'O União Esporte treina num campinho de terra na Zona Norte de Belo Horizonte há 14 anos. Muitos atletas entram descalços. Mesmo assim, a equipe sub-16 chegou duas vezes à final do torneio municipal — jogando de tênis emprestado.\n\nA campanha equipa os 22 atletas do projeto: dois uniformes completos por jogador (treino e jogo), bolas de treino oficiais, coletes, cones e um estoque solidário de chuteiras numeração 33 a 42, para calçar quem chega sem par.\n\nA exigência para treinar no União não é talento, é presença na escola: sem frequência comprovada, não joga. O projeto acompanha boletim, reposição escolar e mantém 87% de aprovação entre os atletas.',
+    whatsapp_summary:
+      'A equipe juvenil do União Esporte chegou à final municipal jogando de tênis emprestado. Vamos equipar 22 atletas. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-equipamentos-equipe-juvenil.webp', alt: 'Time juvenil treinando em campo ao entardecer' },
+      { src: '/demo/campaigns/g-equipe-juvenil.webp', alt: 'Bolas e uniformes novos do projeto' },
+      { src: '/demo/cats/cat-desporto-ambiente.webp', alt: 'Crianças jogando futebol com área verde' },
+    ],
+    updates: [
+      {
+        id: 'demo-c16-u1',
+        title: 'Encomenda das bolas fechada',
+        body: 'Fechamos a compra de 20 bolas oficiais com loja parceira do bairro, com desconto de projeto social e nota fiscal.',
+        created_at: '2026-12-20T16:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c16-m1', title: 'Bolas de treino', description: '20 bolas oficiais e material de marcação do campo.', status: 'achieved' },
+      { id: 'demo-c16-m2', title: 'Uniformes dos 22 atletas', description: 'Dois kits por atleta, treino e jogo.', status: 'in_progress' },
+      { id: 'demo-c16-m3', title: 'Estoque solidário de chuteiras', description: 'Mala de chuteiras 33 a 42 disponível no projeto.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c17',
+    slug: 'demo-recuperacao-quadra-esportiva',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Recuperação do espaço desportivo do Jardim Norte',
+    subtitle: 'Recapeamento da quadra comunitária, arquibancada segura e iluminação para jogar até às 22h.',
+    category: 'desporto-ambiente',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Amigos do Esporte Jardim Norte',
+    location: 'Brasília, DF',
+    currency: 'BRL',
+    goal_amount_minor: 3000000,
+    confirmed_amount_minor: 1350000,
+    confirmed_count: 84,
+    cover_image_url: '/demo/campaigns/demo-recuperacao-quadra-esportiva.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-amigos-esporte',
+    organization_slug: 'amigos-do-esporte-jardim-norte',
+    organization_name: 'Amigos do Esporte Jardim Norte',
+    organization_type: 'associacao',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-03-12T23:59:00-03:00',
+    story:
+      'A quadra do Jardim Norte já foi o coração do bairro: pelada às seis, vôlei das senhoras às oito, torcida na arquibancada de madeira. O piso rachou, os cestos caíram e a iluminação parou de funcionar há três anos — hoje a quadra vira estacionamento.\n\nA recuperação segue projeto da associação com engenheiro voluntário: recapeamento em piso modular esportivo, cestos novos com rede, reforma da arquibancada e torres de LED que mantêm a quadra aberta e segura até às 22h.\n\nA associação já firmou termo com a administração regional para o uso do espaço, e a programação da quadra será pública: escola aberta de futsal para crianças, vôlei feminino e o campeonato interquadras que o bairro pediu de volta.',
+    whatsapp_summary:
+      'A quadra do Jardim Norte vai voltar a ser o coração do bairro: piso novo, iluminação e arquibancada segura. Apoie no Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-recuperacao-quadra-esportiva.webp', alt: 'Jovens jogando futsal na quadra recuperada' },
+      { src: '/demo/campaigns/g-quadra-esportiva.webp', alt: 'Detalhe do piso e cestos novos da quadra' },
+      { src: '/demo/cats/cat-desporto-ambiente.webp', alt: 'Esporte comunitário com área verde' },
+    ],
+    updates: [
+      {
+        id: 'demo-c17-u1',
+        title: 'Projeto executivo com engenheiro voluntário',
+        body: 'O projeto executivo está pronto, com memorial e cronograma de obra em três frentes: piso, arquibancada e iluminação.',
+        created_at: '2026-12-12T09:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c17-m1', title: 'Projeto e termo de uso', description: 'Projeto executivo e termo com a administração regional.', status: 'achieved' },
+      { id: 'demo-c17-m2', title: 'Recapeamento do piso', description: 'Piso modular esportivo e cestos novos.', status: 'in_progress' },
+      { id: 'demo-c17-m3', title: 'Iluminação LED', description: 'Torres de LED e programação noturna da quadra.', status: 'planned' },
+    ],
+  }),
+
+  demo({
+    id: 'demo-c18',
+    slug: 'demo-reflorestamento-comunitario',
+    primary_brand: 'agora',
+    published_brands: ['agora'],
+    title: 'Projeto de reflorestamento comunitário Mata Viva',
+    subtitle: '3.000 mudas nativas da Mata Atlântica, cercas vivas e três nascentes protegidas em Blumenau.',
+    category: 'desporto-ambiente',
+    visibility: 'public',
+    campaign_type: 'temporary',
+    status: 'active',
+    beneficiary_name: 'Mata Viva Ambiental',
+    location: 'Blumenau, SC',
+    currency: 'BRL',
+    goal_amount_minor: 5000000,
+    confirmed_amount_minor: 2600000,
+    confirmed_count: 231,
+    cover_image_url: '/demo/campaigns/demo-reflorestamento-comunitario.webp',
+    is_featured: false,
+    is_demo: true,
+    organization_id: 'demo-org-mata-viva',
+    organization_slug: 'mata-viva-ambiental',
+    organization_name: 'Mata Viva Ambiental',
+    organization_type: 'ong',
+    organization_verified_status: 'unverified',
+    ends_at: '2027-04-20T23:59:00-03:00',
+    story:
+      'Depois das enchentes que o vale conheceu, o bairro Garcia descobriu na Mata Atlântica a sua melhor defesa: as três nascentes do morro, cercadas por loteamentos clandestinos e desprotegidas.\n\nO projeto Mata Viva, com apoio da escola agrícola da região, produz mudas nativas no próprio viveiro comunitário e conduz o reflorestamento em mutirões de fim de semana: 3.000 mudas em área de preservação permanente, cercas vivas para afastar o gado e trilhas de monitoramento para os voluntários medirem a sobrevivência de cada muda — hoje em 91%.\n\nA campanha cobre insumos do viveiro, adubo orgânico, ferramentas, transporte das mudas até o morro e a bolsa dos dois jovens guardiões das nascentes, que fazem a manutenção mensal durante 18 meses.',
+    whatsapp_summary:
+      'Reflorestamento comunitário em Blumenau: 3.000 mudas nativas, cercas vivas e três nascentes protegidas. No Agora.Charity',
+    transparency_note: DEMO_TRANSPARENCY_NOTE,
+    gallery: [
+      { src: '/demo/campaigns/demo-reflorestamento-comunitario.webp', alt: 'Voluntários plantando mudas nativas no morro' },
+      { src: '/demo/campaigns/g-reflorestamento.webp', alt: 'Mão com muda e terra no viveiro comunitário' },
+      { src: '/demo/cats/cat-desporto-ambiente.webp', alt: 'Área verde comunitária' },
+    ],
+    updates: [
+      {
+        id: 'demo-c18-u1',
+        title: 'Sobrevivência das mudas em 91%',
+        body: 'O monitoramento da última plantação apontou 91% de sobrevivência, acima da média regional para Mata Atlântica restaurada.',
+        created_at: '2026-12-16T08:00:00-03:00',
+      },
+      {
+        id: 'demo-c18-u2',
+        title: 'Viveiro comunitário produzindo 400 mudas/mês',
+        body: 'Com as estufas reformadas, o viveiro passou a produzir 400 mudas nativas por mês com sementes colhidas no próprio morro.',
+        created_at: '2026-12-24T17:00:00-03:00',
+      },
+    ],
+    milestones: [
+      { id: 'demo-c18-m1', title: 'Viveiro comunitário', description: 'Produção de 400 mudas nativas por mês.', status: 'achieved' },
+      { id: 'demo-c18-m2', title: 'Plantio das 3.000 mudas', description: 'Mutirões em área de preservação permanente.', status: 'in_progress' },
+      { id: 'demo-c18-m3', title: 'Guardiões das nascentes', description: 'Manutenção e monitoramento por 18 meses.', status: 'planned' },
+    ],
+  }),
+];

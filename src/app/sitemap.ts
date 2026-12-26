@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { apiFetchServer } from '@/lib/api';
 import { BRAND_CONFIG, resolveBrandSlug } from '@/lib/brand';
+import { DEMO_CAMPAIGNS } from '@/lib/demo-campaigns';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const hdrs = await headers();
@@ -25,6 +26,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const c of data?.campaigns || []) {
     entries.push({ url: `${baseUrl}/campanhas/${c.slug}`, lastModified: new Date(c.updated_at) });
   }
+
+  // AGORA demo campaign fixtures are public and indexable (AGORA-CREATIVE-002)
+  if (brandSlug === 'agora') {
+    for (const demo of DEMO_CAMPAIGNS) {
+      entries.push({ url: `${baseUrl}/campanhas/${demo.slug}`, lastModified: new Date() });
+    }
+  }
+
   for (const o of data?.organizations || []) {
     entries.push({ url: `${baseUrl}/organizacoes/${o.slug}`, lastModified: new Date(o.updated_at) });
   }
