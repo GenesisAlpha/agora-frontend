@@ -1,38 +1,85 @@
 @import "tailwindcss";
 
+/* ── Official AGORA CHARITY Design System (Midnight / Obsidian / Titanium / Champagne Gold / Particle Blue) ── */
 :root,
 [data-brand="agora"] {
-  --bg-page: #090d16;
-  --bg-surface: #101a2e;
-  --bg-elevated: #16223b;
+  --agora-midnight: #050d1c;
+  --agora-obsidian: #0a0f1c;
+  --agora-surface: #111d30;
+  --agora-titanium: #bfc5cb;
+  --agora-gold: #c99b42;
+  --agora-light-gold: #f2d48a;
+  --agora-particle-blue: #5487ff;
+
+  --bg-page: #050d1c;
+  --bg-obsidian: #0a0f1c;
+  --bg-surface: #111d30;
+  --bg-elevated: #17253d;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-ink: #090d16;
-  --border-subtle: rgba(148, 163, 184, 0.18);
-  --badge-bg: rgba(245, 158, 11, 0.14);
-  --badge-text: #fbbf24;
-  --hero-glow: radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.16), transparent 48%),
-    radial-gradient(circle at 12% 30%, rgba(56, 189, 248, 0.1), transparent 42%);
+  --accent: #c99b42;
+  --accent-hover: #f2d48a;
+  --accent-ink: #050d1c;
+  --titanium: #bfc5cb;
+  --particle-blue: #5487ff;
+  --border-subtle: rgba(191, 197, 203, 0.14);
+  --border-strong: rgba(201, 155, 66, 0.34);
+  --badge-bg: rgba(201, 155, 66, 0.14);
+  --badge-text: #f2d48a;
+  --hero-glow: radial-gradient(circle at 78% 18%, rgba(84, 135, 255, 0.18), transparent 46%),
+    radial-gradient(circle at 22% 72%, rgba(201, 155, 66, 0.12), transparent 45%);
 }
 
+/* Accessible Light Theme Option for Agora.Charity */
+[data-brand="agora"][data-theme="light"] {
+  --bg-page: #f5f7fb;
+  --bg-obsidian: #eaeff7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f8;
+  --text-primary: #0a0f1c;
+  --text-secondary: #2c3b52;
+  --text-muted: #52627a;
+  --accent: #a67b27;
+  --accent-hover: #8d661b;
+  --accent-ink: #ffffff;
+  --titanium: #5b6776;
+  --border-subtle: rgba(10, 15, 28, 0.11);
+  --border-strong: rgba(166, 123, 39, 0.38);
+  --badge-bg: rgba(166, 123, 39, 0.12);
+  --badge-text: #825d15;
+  --hero-glow: radial-gradient(circle at 80% 14%, rgba(84, 135, 255, 0.14), transparent 48%),
+    radial-gradient(circle at 18% 72%, rgba(201, 155, 66, 0.12), transparent 45%);
+}
+
+/* ── Official AJUDAR.CHARITY Multi-Brand Palette (Petrol Teal / Emerald / Light Surfaces) ── */
 [data-brand="ajudar"] {
+  --agora-midnight: #0a3b48;
+  --agora-obsidian: #0f4c5c;
+  --agora-surface: #ffffff;
+  --agora-titanium: #64748b;
+  --agora-gold: #10b981;
+  --agora-light-gold: #6ee7b7;
+  --agora-particle-blue: #0ea5e9;
+
   --bg-page: #f7faf9;
+  --bg-obsidian: #e9f2f0;
   --bg-surface: #ffffff;
   --bg-elevated: #eef6f4;
   --text-primary: #0d2b34;
   --text-secondary: #33555f;
-  --text-muted: #5b7880;
+  --text-muted: #55727b;
   --accent: #0f4c5c;
   --accent-hover: #0a3b48;
   --accent-ink: #ffffff;
+  --titanium: #476872;
+  --particle-blue: #10b981;
   --border-subtle: rgba(15, 76, 92, 0.14);
+  --border-strong: rgba(16, 185, 129, 0.38);
   --badge-bg: rgba(16, 185, 129, 0.14);
   --badge-text: #047857;
-  --hero-glow: radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.16), transparent 46%),
-    radial-gradient(circle at 10% 35%, rgba(15, 76, 92, 0.1), transparent 42%);
+  --hero-glow: radial-gradient(circle at 84% 12%, rgba(16, 185, 129, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 35%, rgba(15, 76, 92, 0.11), transparent 42%);
 }
 
 body {
@@ -42,8 +89,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.font-editorial {
-  font-family: var(--font-serif), Georgia, serif;
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
 }
 
 .font-mono-num {
@@ -62,26 +113,57 @@ body {
 }
 
 .agora-btn-primary {
-  background-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
   color: var(--accent-ink);
-  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
 }
 .agora-btn-primary:hover {
-  background-color: var(--accent-hover);
+  filter: brightness(1.06);
   transform: translateY(-1px);
 }
 
 .agora-card-hover {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
 }
 .agora-card-hover:hover {
   transform: translateY(-3px);
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.45);
+}
+
+.text-metallic-gold {
+  background: linear-gradient(135deg, #f2d48a 0%, #c99b42 52%, #e6c675 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-metallic-titanium {
+  background: linear-gradient(135deg, #f8fafc 0%, #bfc5cb 55%, #e2e8f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes agora-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.agora-skeleton {
+  background: linear-gradient(90deg, var(--bg-elevated) 25%, rgba(191, 197, 203, 0.12) 50%, var(--bg-elevated) 75%);
+  background-size: 200% 100%;
+  animation: agora-shimmer 1.6s infinite linear;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .agora-btn-primary,
   .agora-card-hover,
+  .agora-skeleton,
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

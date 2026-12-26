@@ -10,13 +10,16 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
 import { apiFetchClient, getStoredToken, setStoredToken } from '@/lib/api';
 import { BRAND_CONFIG, BrandSlug } from '@/lib/brand';
+import { BorderGlow } from './bits/BorderGlow';
 
 export function AppShell({
   brandSlug,
@@ -31,11 +34,19 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(brandSlug === 'ajudar' ? 'light' : 'dark');
   const [user, setUser] = useState<{ displayName: string; email: string; platformRole: string } | null>(null);
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    }
+    if (brandSlug === 'agora') {
+      const saved = window.localStorage.getItem('agora_theme');
+      if (saved === 'light' || saved === 'dark') setTheme(saved);
+      else setTheme('dark');
+    } else {
+      setTheme('light');
     }
     if (getStoredToken()) {
       apiFetchClient<{ user: any }>('/api/v1/auth/me', {}, brandSlug).then((res) => {
@@ -44,8 +55,14 @@ export function AppShell({
     }
   }, [brandSlug, pathname]);
 
-  const brandQuery = isPreviewHost ? `?brand=${brandSlug}` : '';
-  const withBrand = (href: string) => (isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href);
+  const withBrand = (href: string) =>
+    isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    window.localStorage.setItem('agora_theme', next);
+  }
 
   async function handleLogout() {
     await apiFetchClient('/api/v1/auth/logout', { method: 'POST' }, brandSlug);
@@ -55,21 +72,26 @@ export function AppShell({
   }
 
   return (
-    <div data-brand={brandSlug} className="min-h-screen flex flex-col" style={{ background: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+    <div
+      data-brand={brandSlug}
+      data-theme={theme}
+      className="min-h-screen flex flex-col overflow-x-hidden"
+      style={{ background: 'var(--bg-page)', color: 'var(--text-primary)' }}
+    >
       {/* Sandbox & Financial Gate Notice Bar */}
       <div
-        className="text-xs py-1.5 px-4 text-center font-medium border-b"
+        className="text-[11px] sm:text-xs py-1.5 px-4 text-center font-medium border-b"
         style={{
-          background: brandSlug === 'agora' ? 'rgba(245,158,11,0.12)' : 'rgba(15,76,92,0.09)',
+          background: brandSlug === 'agora' ? 'rgba(201,155,66,0.09)' : 'rgba(15,76,92,0.08)',
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-secondary)',
         }}
       >
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
-            <strong>AMBIENTE SANDBOX PAGARPIX</strong> · Pagamentos estritamente demonstrativos (sem fundos reais ·{' '}
-            <code className="font-mono-num">REAL_OPS_ENABLED=false</code>)
+            <strong>AMBIENTE SANDBOX PAGARPIX</strong> · Operação demonstrativa sem fundos reais ·{' '}
+            <code className="font-mono-num">REAL_OPS_ENABLED=false</code>
           </span>
         </span>
       </div>
@@ -78,28 +100,44 @@ export function AppShell({
       <header
         className="sticky top-0 z-40 backdrop-blur-md border-b"
         style={{
-          background: brandSlug === 'agora' ? 'rgba(9,13,22,0.88)' : 'rgba(247,250,249,0.92)',
+          background:
+            brandSlug === 'agora'
+              ? theme === 'light'
+                ? 'rgba(245,247,251,0.92)'
+                : 'rgba(5,13,28,0.88)'
+              : 'rgba(247,250,249,0.92)',
           borderColor: 'var(--border-subtle)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href={withBrand('/')} className="flex items-center gap-2.5 shrink-0">
-            <span
-              className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base shadow-sm"
-              style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
-            >
-              {brandSlug === 'agora' ? 'A' : '♥'}
-            </span>
-            <div>
-              <div className="font-bold tracking-tight text-base leading-none">{brand.name}</div>
-              <div className="text-[10px] tracking-widest uppercase mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                AtlasCore Ecosystem
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+          <Link href={withBrand('/')} className="flex items-center gap-2.5 shrink-0" aria-label={brand.name}>
+            {brandSlug === 'agora' ? (
+              <img
+                src="/brand/agora-logo-horizontal.png"
+                alt="AGORA CHARITY"
+                className="h-9 sm:h-10 w-auto object-contain select-none"
+                style={theme === 'light' ? { filter: 'drop-shadow(0 1px 2px rgba(5,13,28,0.45))' } : undefined}
+              />
+            ) : (
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base shadow-sm"
+                  style={{ background: '#0F4C5C', color: '#FFFFFF' }}
+                >
+                  ♥
+                </span>
+                <div>
+                  <div className="font-display font-bold tracking-tight text-base leading-none">{brand.name}</div>
+                  <div className="text-[10px] tracking-widest uppercase mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    AtlasCore Ecosystem
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 text-sm font-medium" aria-label="Navegação principal">
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium" aria-label="Navegação principal">
             <Link href={withBrand('/explorar')} className="px-3 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5">
               <Compass className="w-4 h-4" /> Explorar
             </Link>
@@ -116,33 +154,45 @@ export function AppShell({
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
+            {brandSlug === 'agora' && (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="p-2 rounded-xl agora-surface hover:opacity-80 cursor-pointer"
+                aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+                title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            )}
+
             {isPreviewHost && (
               <div
-                className="hidden sm:flex items-center rounded-lg p-0.5 text-xs border"
+                className="hidden sm:flex items-center rounded-xl p-0.5 text-xs border"
                 style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-surface)' }}
                 title="Alternar pré-visualização multi-brand"
               >
                 <Link
                   href={`${pathname}?brand=agora`}
-                  className="px-2.5 py-1 rounded-md font-semibold transition-colors"
+                  className="px-2.5 py-1 rounded-lg font-semibold transition-colors"
                   style={
                     brandSlug === 'agora'
-                      ? { background: '#F59E0B', color: '#090D16' }
+                      ? { background: '#C99B42', color: '#050D1C' }
                       : { color: 'var(--text-muted)' }
                   }
                 >
-                  Agora.Charity
+                  Agora
                 </Link>
                 <Link
                   href={`${pathname}?brand=ajudar`}
-                  className="px-2.5 py-1 rounded-md font-semibold transition-colors"
+                  className="px-2.5 py-1 rounded-lg font-semibold transition-colors"
                   style={
                     brandSlug === 'ajudar'
                       ? { background: '#0F4C5C', color: '#FFFFFF' }
                       : { color: 'var(--text-muted)' }
                   }
                 >
-                  Ajudar.Charity
+                  Ajudar
                 </Link>
               </div>
             )}
@@ -154,7 +204,7 @@ export function AppShell({
                   className="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 agora-surface"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                  Painéis
+                  Painel
                 </Link>
                 <button
                   onClick={handleLogout}
@@ -166,17 +216,19 @@ export function AppShell({
                 </button>
               </div>
             ) : (
-              <Link
-                href={withBrand('/entrar')}
-                className="agora-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
-              >
-                <LogIn className="w-3.5 h-3.5" /> Entrar
-              </Link>
+              <BorderGlow radiusClass="rounded-xl">
+                <Link
+                  href={withBrand('/entrar')}
+                  className="agora-btn-primary px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5"
+                >
+                  <LogIn className="w-3.5 h-3.5" /> Entrar
+                </Link>
+              </BorderGlow>
             )}
 
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-xl agora-surface cursor-pointer"
+              className="lg:hidden p-2 rounded-xl agora-surface cursor-pointer"
               aria-label="Abrir menu"
             >
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -186,7 +238,7 @@ export function AppShell({
 
         {/* Mobile Menu */}
         {menuOpen && (
-          <div className="md:hidden px-4 pb-4 pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="lg:hidden px-4 pb-4 pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
             <div className="grid grid-cols-2 gap-2 text-sm font-medium">
               <Link onClick={() => setMenuOpen(false)} href={withBrand('/explorar')} className="p-2.5 rounded-xl agora-surface">
                 Explorar
@@ -219,9 +271,9 @@ export function AppShell({
                   onClick={() => setMenuOpen(false)}
                   href={`${pathname}?brand=agora`}
                   className="flex-1 text-center py-2 rounded-lg text-xs font-bold"
-                  style={{ background: '#090D16', color: '#F59E0B', border: '1px solid #F59E0B' }}
+                  style={{ background: '#050D1C', color: '#F2D48A', border: '1px solid #C99B42' }}
                 >
-                  Ver Agora.Charity
+                  Agora.Charity
                 </Link>
                 <Link
                   onClick={() => setMenuOpen(false)}
@@ -229,7 +281,7 @@ export function AppShell({
                   className="flex-1 text-center py-2 rounded-lg text-xs font-bold"
                   style={{ background: '#0F4C5C', color: '#FFFFFF' }}
                 >
-                  Ver Ajudar.Charity
+                  Ajudar.Charity
                 </Link>
               </div>
             )}
@@ -240,47 +292,74 @@ export function AppShell({
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* Footer */}
-      <footer className="border-t mt-16 py-10" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-surface)' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-          <div className="md:col-span-2 space-y-3">
-            <div className="font-bold text-base">{brand.name} — Plataforma AGORA</div>
+      {/* Institutional Footer */}
+      <footer className="border-t mt-20 py-12" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-obsidian)' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 text-sm">
+          <div className="md:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <img src="/brand/agora-emblem.png" alt="Símbolo AGORA" className="w-10 h-10 object-contain" />
+              <div>
+                <div className="font-display font-bold text-base">{brand.name}</div>
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  Plataforma AGORA · Ecossistema AtlasCore
+                </div>
+              </div>
+            </div>
             <p className="text-xs leading-relaxed max-w-md" style={{ color: 'var(--text-muted)' }}>
-              Plataforma multi-brand do ecossistema AtlasCore operando como cliente empresarial de referência PagarPiX
-              em modo sandbox demonstrativo. Sem custódia, sem escrow e sem levantamentos reais nesta fase.
+              Infraestrutura multi-brand para comunidades, igrejas, associações, organizações e causas solidárias.
+              Integrada como cliente empresarial de referência PagarPiX em modo sandbox demonstrativo, sem custódia nem
+              levantamentos reais nesta fase.
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-              <span className="px-2 py-0.5 rounded agora-elevated">REAL_OPS_ENABLED=false</span>
-              <span className="px-2 py-0.5 rounded agora-elevated">WITHDRAWALS=false</span>
-              <span className="px-2 py-0.5 rounded agora-elevated">PWA READY</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">REAL_OPS_ENABLED=false</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">WITHDRAWALS=false</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">PWA INSTALLABLE</span>
             </div>
           </div>
-          <div className="space-y-2">
-            <div className="font-semibold text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Plataforma Pública
+
+          <div className="md:col-span-2 space-y-2.5">
+            <div className="font-display font-semibold text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              Explorar
             </div>
-            <ul className="space-y-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <li><Link href={withBrand('/explorar')}>Explorar campanhas</Link></li>
-              <li><Link href={withBrand('/organizacoes')}>Organizações verificadas</Link></li>
-              <li><Link href={withBrand('/comunidades')}>Comunidades públicas</Link></li>
-              <li><Link href={withBrand('/criar-campanha')}>Criação assistida com IA</Link></li>
+            <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href={withBrand('/explorar')} className="hover:underline">Campanhas públicas</Link></li>
+              <li><Link href={withBrand('/organizacoes')} className="hover:underline">Organizações</Link></li>
+              <li><Link href={withBrand('/comunidades')} className="hover:underline">Comunidades</Link></li>
+              <li><Link href={withBrand('/criar-campanha')} className="hover:underline">Assistente IA</Link></li>
             </ul>
           </div>
-          <div className="space-y-2">
-            <div className="font-semibold text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Áreas & Dashboards
+
+          <div className="md:col-span-2 space-y-2.5">
+            <div className="font-display font-semibold text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              Áreas
             </div>
-            <ul className="space-y-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <li><Link href={withBrand('/painel/contribuinte')}>Área do Contribuinte</Link></li>
-              <li><Link href={withBrand('/painel/promotor')}>Área do Promotor</Link></li>
-              <li><Link href={withBrand('/painel/organizacao')}>Área de Organizações</Link></li>
-              <li><Link href={withBrand('/painel/admin')}>AGORA Admin</Link></li>
+            <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href={withBrand('/painel/contribuinte')} className="hover:underline">Contribuinte</Link></li>
+              <li><Link href={withBrand('/painel/promotor')} className="hover:underline">Promotor</Link></li>
+              <li><Link href={withBrand('/painel/organizacao')} className="hover:underline">Organizações</Link></li>
+              <li><Link href={withBrand('/painel/admin')} className="hover:underline">AGORA Admin</Link></li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-2.5">
+            <div className="font-display font-semibold text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              Ecossistema & Marcas
+            </div>
+            <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <li><Link href="/?brand=agora" className="hover:underline">Agora.Charity (Institucional & Projetos)</Link></li>
+              <li><Link href="/?brand=ajudar" className="hover:underline">Ajudar.Charity (Solidariedade & Causas)</Link></li>
+              <li><span style={{ color: 'var(--text-muted)' }}>PagarPiX Merchant API v1 (Sandbox)</span></li>
+              <li><span style={{ color: 'var(--text-muted)' }}>Atlas ID (Contrato Autorizado)</span></li>
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-6 border-t text-xs flex flex-col sm:flex-row justify-between gap-2" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+
+        <div
+          className="max-w-7xl mx-auto px-4 sm:px-6 mt-10 pt-6 border-t text-xs flex flex-col sm:flex-row justify-between gap-2"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+        >
           <span>© 2026 AGORA Platform · Agora.Charity & Ajudar.Charity · AtlasCore</span>
-          <span>PagarPiX Merchant Reference Integration · Sandbox</span>
+          <span>Transparência verificável · Webhooks HMAC-SHA256</span>
         </div>
       </footer>
     </div>

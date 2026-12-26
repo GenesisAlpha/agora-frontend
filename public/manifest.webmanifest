@@ -1,17 +1,23 @@
 {
-  "name": "AGORA Platform — Agora.Charity & Ajudar.Charity",
+  "name": "Agora.Charity — AGORA Platform",
   "short_name": "AGORA",
-  "description": "Plataforma multi-brand de comunidades, projetos permanentes e solidariedade transparente no ecossistema AtlasCore.",
+  "description": "Grandes coisas começam em comunidade. Mobilize pessoas, crie projetos e transforme objetivos coletivos em realidade.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090D16",
-  "theme_color": "#090D16",
+  "background_color": "#050D1C",
+  "theme_color": "#050D1C",
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

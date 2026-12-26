@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowLeft, Check, CheckCircle2, Copy, QrCode, ShieldCheck } from 'lucide-react';
+import { BorderGlow } from '@/components/bits/BorderGlow';
 import { apiFetchClient } from '@/lib/api';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
@@ -216,26 +217,28 @@ export function CheckoutFlowClient({
               Ocultar meu nome na lista pública de apoiadores (exibir como “Apoiador Anónimo”)
             </label>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full agora-btn-primary py-4 rounded-2xl font-extrabold text-sm cursor-pointer disabled:opacity-60"
-            >
-              {loading ? 'A gerar cobrança PagarPiX Sandbox...' : 'Gerar Cobrança Pix Sandbox'}
-            </button>
+            <BorderGlow className="w-full" radiusClass="rounded-2xl">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full agora-btn-primary py-4 rounded-[14px] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
+              >
+                {loading ? 'A gerar cobrança PagarPiX Sandbox...' : 'Gerar Cobrança Pix Sandbox'}
+              </button>
+            </BorderGlow>
           </form>
         )}
 
         {step === 'checkout' && contribution && (
           <div className="space-y-6">
-            <div className="p-4 rounded-2xl agora-elevated flex flex-wrap items-center justify-between gap-4">
+            <div className="p-4 rounded-2xl agora-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Estado da Contribuição</div>
                 <div className="font-bold text-sm uppercase text-amber-400">
                   {contribution.status} · Aguardando Webhook Assinado PagarPiX
                 </div>
               </div>
-              <div className="text-right font-mono-num">
+              <div className="sm:text-right font-mono-num">
                 <div className="text-lg font-extrabold">{formatMinorBRL(contribution.amountMinor)}</div>
                 <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   Taxa: {formatMinorBRL(contribution.feeMinor)} · Líquido: {formatMinorBRL(contribution.netMinor)}

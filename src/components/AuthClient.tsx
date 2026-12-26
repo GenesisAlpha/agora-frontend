@@ -46,11 +46,16 @@ export function AuthClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug;
 
   return (
     <div className="rounded-3xl p-6 sm:p-8 agora-surface shadow-2xl space-y-6">
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-          <ShieldCheck className="w-4 h-4" /> Atlas ID & Acesso Sandbox AGORA
+      <div className="space-y-2">
+        <div className="flex items-center gap-3 pb-1">
+          <img src="/brand/agora-emblem.png" alt="AGORA" className="w-10 h-10 object-contain" />
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+              <ShieldCheck className="w-4 h-4" /> Atlas ID & Acesso Sandbox AGORA
+            </div>
+            <h1 className="font-display text-2xl font-bold">{mode === 'login' ? 'Entrar na Plataforma' : 'Criar Conta Promotor'}</h1>
+          </div>
         </div>
-        <h1 className="text-2xl font-extrabold">{mode === 'login' ? 'Entrar na Plataforma' : 'Criar Conta Promotor'}</h1>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
           Suporta credenciais autorizadas Atlas ID e contas demonstrativas AGORA com permissões independentes das
           operações financeiras AtlasCore.

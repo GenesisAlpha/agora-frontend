@@ -11,7 +11,7 @@ export interface BrandMeta {
   ctaPrimary: string;
   ctaSecondary: string;
   mode: 'dark' | 'light';
-  categories: { slug: string; label: string }[];
+  categories: { slug: string; label: string; description: string }[];
 }
 
 export const BRAND_CONFIG: Record<BrandSlug, BrandMeta> = {
@@ -20,20 +20,19 @@ export const BRAND_CONFIG: Record<BrandSlug, BrandMeta> = {
     name: 'Agora.Charity',
     shortName: 'AGORA',
     domain: 'agora.charity',
-    eyebrow: 'INFRAESTRUTURA SOCIAL & CROWDFUNDING INSTITUCIONAL',
-    heroTitle: 'Comunidades, instituições e projetos permanentes com transparência verificável.',
-    heroSubtitle:
-      'Igrejas, associações, organizações e criadores constroem iniciativas de impacto contínuo com prestação de contas aberta e integração nativa PagarPiX.',
-    ctaPrimary: 'Explorar iniciativas',
-    ctaSecondary: 'Criar campanha assistida',
+    eyebrow: 'PLATAFORMA INSTITUCIONAL & CROWDFUNDING COMUNITÁRIO',
+    heroTitle: 'Grandes coisas começam em comunidade.',
+    heroSubtitle: 'Mobilize pessoas. Crie projetos. Transforme objetivos coletivos em realidade.',
+    ctaPrimary: 'Criar campanha',
+    ctaSecondary: 'Explorar projetos',
     mode: 'dark',
     categories: [
-      { slug: 'igrejas', label: 'Igrejas' },
-      { slug: 'associacoes', label: 'Associações' },
-      { slug: 'crowdfunding', label: 'Crowdfunding' },
-      { slug: 'comunidades', label: 'Comunidades' },
-      { slug: 'educacao', label: 'Educação' },
-      { slug: 'projetos', label: 'Projetos' },
+      { slug: 'igrejas', label: 'Igrejas', description: 'Iniciativas permanentes, ação social e comunidades de fé.' },
+      { slug: 'associacoes', label: 'Associações', description: 'Bibliotecas, cozinhas solidárias e projetos de bairro.' },
+      { slug: 'crowdfunding', label: 'Crowdfunding', description: 'Projetos criativos, tecnologia aberta e inovação comunitária.' },
+      { slug: 'comunidades', label: 'Comunidades', description: 'Espaços coletivos com governança e metas transparentes.' },
+      { slug: 'educacao', label: 'Educação', description: 'Bolsas, oficinas digitais e equipamentos escolares.' },
+      { slug: 'projetos', label: 'Projetos', description: 'Iniciativas culturais, desportivas e institucionais.' },
     ],
   },
   ajudar: {
@@ -45,16 +44,16 @@ export const BRAND_CONFIG: Record<BrandSlug, BrandMeta> = {
     heroTitle: 'Apoio humano, rápido e transparente para quem mais precisa agora.',
     heroSubtitle:
       'Campanhas familiares, saúde, emergências, proteção animal e causas sociais com acompanhamento público de cada contribuição confirmada.',
-    ctaPrimary: 'Ver causas ativas',
-    ctaSecondary: 'Pedir apoio com IA',
+    ctaPrimary: 'Pedir apoio com IA',
+    ctaSecondary: 'Explorar causas',
     mode: 'light',
     categories: [
-      { slug: 'saude', label: 'Saúde' },
-      { slug: 'protecao-animal', label: 'Proteção Animal' },
-      { slug: 'emergencias', label: 'Emergências' },
-      { slug: 'familias', label: 'Famílias' },
-      { slug: 'solidariedade', label: 'Solidariedade' },
-      { slug: 'causas-sociais', label: 'Causas Sociais' },
+      { slug: 'saude', label: 'Saúde', description: 'Tratamentos, exames, cirurgias e apoio clínico.' },
+      { slug: 'protecao-animal', label: 'Proteção Animal', description: 'Resgates, atendimento veterinário e abrigos.' },
+      { slug: 'emergencias', label: 'Emergências', description: 'Resposta rápida a crises e situações urgentes.' },
+      { slug: 'familias', label: 'Famílias', description: 'Mobilização solidária e círculos familiares privados.' },
+      { slug: 'solidariedade', label: 'Solidariedade', description: 'Apoio direto entre vizinhos e redes locais.' },
+      { slug: 'causas-sociais', label: 'Causas Sociais', description: 'Projetos de inclusão, alimentação e dignidade.' },
     ],
   },
 };
@@ -78,4 +77,22 @@ export function formatMinorBRL(minor: number | null | undefined): string {
 export function calcProgressPercent(confirmedMinor: number, goalMinor: number | null): number {
   if (!goalMinor || goalMinor <= 0) return 100;
   return Math.min(100, Math.round((confirmedMinor / goalMinor) * 100));
+}
+
+export function getCampaignVisualGradient(category: string, brandSlug: BrandSlug): string {
+  if (brandSlug === 'ajudar') {
+    const map: Record<string, string> = {
+      'protecao-animal': 'linear-gradient(135deg, #0F4C5C 0%, #10B981 100%)',
+      saude: 'linear-gradient(135deg, #0B3C49 0%, #0EA5A4 100%)',
+      familias: 'linear-gradient(135deg, #134E4A 0%, #059669 100%)',
+    };
+    return map[category] || 'linear-gradient(135deg, #0F4C5C 0%, #14746F 100%)';
+  }
+  const map: Record<string, string> = {
+    igrejas: 'linear-gradient(135deg, #0A1529 0%, #1B2D4F 55%, #3B2E1A 100%)',
+    crowdfunding: 'linear-gradient(135deg, #071226 0%, #142B52 55%, #1E3A6D 100%)',
+    associacoes: 'linear-gradient(135deg, #0C182D 0%, #172B47 60%, #2D2618 100%)',
+    educacao: 'linear-gradient(135deg, #091326 0%, #1A2A4A 60%, #2B3B5E 100%)',
+  };
+  return map[category] || 'linear-gradient(135deg, #0A0F1C 0%, #111D30 60%, #1D2E4D 100%)';
 }
