@@ -27,12 +27,15 @@ export const BRAND_CONFIG: Record<BrandSlug, BrandMeta> = {
     ctaSecondary: 'Explorar projetos',
     mode: 'dark',
     categories: [
+      { slug: 'comunidades', label: 'Comunidades', description: 'Centros comunitários, hortas e espaços coletivos com governança transparente.' },
       { slug: 'igrejas', label: 'Igrejas', description: 'Iniciativas permanentes, ação social e comunidades de fé.' },
+      { slug: 'familias', label: 'Famílias & Solidariedade', description: 'Reconstrução, apoio mútuo e campanhas de vizinhança com dignidade.' },
+      { slug: 'protecao-animal', label: 'Proteção Animal', description: 'Abrigos, resgates, alimentação e adoção responsável.' },
+      { slug: 'educacao', label: 'Educação', description: 'Bibliotecas, bolsas, oficinas digitais e equipamentos escolares.' },
       { slug: 'associacoes', label: 'Associações', description: 'Bibliotecas, cozinhas solidárias e projetos de bairro.' },
       { slug: 'crowdfunding', label: 'Crowdfunding', description: 'Projetos criativos, tecnologia aberta e inovação comunitária.' },
-      { slug: 'comunidades', label: 'Comunidades', description: 'Espaços coletivos com governança e metas transparentes.' },
-      { slug: 'educacao', label: 'Educação', description: 'Bolsas, oficinas digitais e equipamentos escolares.' },
       { slug: 'projetos', label: 'Projetos', description: 'Iniciativas culturais, desportivas e institucionais.' },
+      { slug: 'desporto-ambiente', label: 'Desporto & Ambiente', description: 'Equipas de bairro, quadras comunitárias e reflorestamento.' },
     ],
   },
   ajudar: {
@@ -93,6 +96,11 @@ export function getCampaignVisualGradient(category: string, brandSlug: BrandSlug
     crowdfunding: 'linear-gradient(135deg, #071226 0%, #142B52 55%, #1E3A6D 100%)',
     associacoes: 'linear-gradient(135deg, #0C182D 0%, #172B47 60%, #2D2618 100%)',
     educacao: 'linear-gradient(135deg, #091326 0%, #1A2A4A 60%, #2B3B5E 100%)',
+    comunidades: 'linear-gradient(135deg, #0A1529 0%, #14304F 55%, #1F3A2A 100%)',
+    familias: 'linear-gradient(135deg, #0D1526 0%, #241F35 55%, #3A2E1F 100%)',
+    'protecao-animal': 'linear-gradient(135deg, #0B1A24 0%, #16324A 60%, #1F4A44 100%)',
+    'desporto-ambiente': 'linear-gradient(135deg, #08131C 0%, #11314A 55%, #14463A 100%)',
+    projetos: 'linear-gradient(135deg, #0A0F1C 0%, #111D30 60%, #1D2E4D 100%)',
   };
   return map[category] || 'linear-gradient(135deg, #0A0F1C 0%, #111D30 60%, #1D2E4D 100%)';
 }

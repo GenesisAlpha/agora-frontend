@@ -11,6 +11,8 @@ import {
   LogOut,
   Menu,
   Moon,
+  Plus,
+  Search,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -41,6 +43,7 @@ export function AppShell({
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
+    setMenuOpen(false);
     if (brandSlug === 'agora') {
       const saved = window.localStorage.getItem('agora_theme');
       if (saved === 'light' || saved === 'dark') setTheme(saved);
@@ -137,20 +140,30 @@ export function AppShell({
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium" aria-label="Navegação principal">
-            <Link href={withBrand('/explorar')} className="px-3 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5">
+          <nav className="hidden lg:flex items-center gap-0.5 text-sm font-medium" aria-label="Navegação principal">
+            <Link href={withBrand('/explorar')} className="px-2.5 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5 agora-focus whitespace-nowrap">
               <Compass className="w-4 h-4" /> Explorar
             </Link>
-            <Link href={withBrand('/organizacoes')} className="px-3 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5">
+            <Link href={withBrand('/organizacoes')} className="px-2.5 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5 agora-focus whitespace-nowrap">
               <Users className="w-4 h-4" /> Organizações
             </Link>
-            <Link href={withBrand('/comunidades')} className="px-3 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5">
+            <Link href={withBrand('/comunidades')} className="px-2.5 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5 agora-focus whitespace-nowrap">
               <HeartHandshake className="w-4 h-4" /> Comunidades
             </Link>
-            <Link href={withBrand('/criar-campanha')} className="px-3 py-2 rounded-lg hover:opacity-80 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Criar com IA
-            </Link>
           </nav>
+
+          {/* Campaign search (xl+) */}
+          <form action="/explorar" method="GET" role="search" className="hidden xl:block relative w-40 shrink-0">
+            {isPreviewHost && <input type="hidden" name="brand" value={brandSlug} />}
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-muted)' }} />
+            <input
+              type="search"
+              name="q"
+              placeholder="Pesquisar..."
+              aria-label="Pesquisar campanhas"
+              className="w-full pl-9 pr-3 py-2 rounded-xl agora-surface text-xs outline-none agora-focus"
+            />
+          </form>
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
@@ -197,6 +210,15 @@ export function AppShell({
               </div>
             )}
 
+            <BorderGlow radiusClass="rounded-xl" className="hidden sm:inline-block">
+              <Link
+                href={withBrand('/criar-campanha')}
+                className="agora-btn-primary agora-sheen px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" /> Criar campanha
+              </Link>
+            </BorderGlow>
+
             {user ? (
               <div className="hidden sm:flex items-center gap-2">
                 <Link
@@ -236,34 +258,50 @@ export function AppShell({
           </div>
         </div>
 
-        {/* Mobile Menu */}
+          {/* Mobile Menu */}
         {menuOpen && (
-          <div className="lg:hidden px-4 pb-4 pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="lg:hidden px-4 pb-5 pt-3 border-t space-y-4 agora-reveal" style={{ borderColor: 'var(--border-subtle)', animationDuration: '400ms' }}>
             <div className="grid grid-cols-2 gap-2 text-sm font-medium">
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/explorar')} className="p-2.5 rounded-xl agora-surface">
-                Explorar
+              <Link onClick={() => setMenuOpen(false)} href={withBrand('/explorar')} className="p-3 rounded-xl agora-surface inline-flex items-center gap-2">
+                <Compass className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Explorar
               </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/organizacoes')} className="p-2.5 rounded-xl agora-surface">
-                Organizações
+              <Link onClick={() => setMenuOpen(false)} href={withBrand('/organizacoes')} className="p-3 rounded-xl agora-surface inline-flex items-center gap-2">
+                <Users className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Organizações
               </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/comunidades')} className="p-2.5 rounded-xl agora-surface">
-                Comunidades
+              <Link onClick={() => setMenuOpen(false)} href={withBrand('/comunidades')} className="p-3 rounded-xl agora-surface inline-flex items-center gap-2">
+                <HeartHandshake className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Comunidades
               </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/criar-campanha')} className="p-2.5 rounded-xl agora-surface">
-                Criar com IA
+              <Link onClick={() => setMenuOpen(false)} href={withBrand('/criar-campanha')} className="p-3 rounded-xl agora-surface inline-flex items-center gap-2">
+                <Sparkles className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Criar com IA
               </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/contribuinte')} className="p-2.5 rounded-xl agora-surface">
-                Contribuinte
-              </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/promotor')} className="p-2.5 rounded-xl agora-surface">
-                Promotor
-              </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/organizacao')} className="p-2.5 rounded-xl agora-surface">
-                Organização
-              </Link>
-              <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/admin')} className="p-2.5 rounded-xl agora-surface">
-                AGORA Admin
-              </Link>
+            </div>
+
+            <Link
+              onClick={() => setMenuOpen(false)}
+              href={withBrand('/criar-campanha')}
+              className="block text-center agora-btn-primary py-3 rounded-xl text-xs font-bold"
+            >
+              <Plus className="w-3.5 h-3.5 inline mr-1" /> Criar campanha
+            </Link>
+
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-widest px-1" style={{ color: 'var(--text-muted)' }}>
+                Área autenticada
+              </div>
+              <div className="grid grid-cols-4 gap-2 text-xs font-semibold">
+                <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/contribuinte')} className="p-2.5 rounded-xl agora-surface text-center">
+                  Contribuinte
+                </Link>
+                <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/promotor')} className="p-2.5 rounded-xl agora-surface text-center">
+                  Promotor
+                </Link>
+                <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/organizacao')} className="p-2.5 rounded-xl agora-surface text-center">
+                  Organização
+                </Link>
+                <Link onClick={() => setMenuOpen(false)} href={withBrand('/painel/admin')} className="p-2.5 rounded-xl agora-surface text-center">
+                  AGORA Admin
+                </Link>
+              </div>
             </div>
             {isPreviewHost && (
               <div className="flex gap-2 pt-2">

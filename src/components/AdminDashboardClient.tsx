@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, Lock, Shield, Star, XCircle } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
+import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
@@ -45,7 +46,7 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
     loadOverview();
   }
 
-  if (loading) return <div className="p-8 rounded-2xl agora-surface text-sm">A carregar AGORA Admin...</div>;
+  if (loading) return <DashboardSkeleton title="A carregar AGORA Admin..." />;
   if (error || !data) {
     return (
       <div className="p-8 rounded-3xl agora-surface text-center space-y-4">

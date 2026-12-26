@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Heart, Lock, ShieldCheck } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
+import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 export function ContributorDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
@@ -45,7 +46,7 @@ export function ContributorDashboardClient({ brandSlug, isPreviewHost }: { brand
     }
   }
 
-  if (loading) return <div className="p-8 rounded-2xl agora-surface text-sm">A carregar área do contribuinte...</div>;
+  if (loading) return <DashboardSkeleton title="A carregar área do contribuinte..." />;
   if (!me?.user) {
     return (
       <div className="p-8 rounded-3xl agora-surface text-center space-y-4">
