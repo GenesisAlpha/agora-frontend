@@ -1,0 +1,206 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Activity, CheckCircle2, Lock, Shield, Star, XCircle } from 'lucide-react';
+import { apiFetchClient } from '@/lib/api';
+import { BrandSlug, formatMinorBRL } from '@/lib/brand';
+
+export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const withBrand = (href: string) =>
+    isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
+
+  async function loadOverview() {
+    const res = await apiFetchClient<any>('/api/v1/admin/overview', {}, brandSlug);
+    if (!res.ok) {
+      setError(res.status === 401 ? 'auth_required' : res.data?.error || 'forbidden');
+      setLoading(false);
+      return;
+    }
+    setData(res.data);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadOverview();
+  }, [brandSlug]);
+
+  async function moderateCampaign(id: string, decision: 'approve' | 'reject' | 'toggle_featured') {
+    await apiFetchClient(`/api/v1/admin/campaigns/${id}/moderate`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    }, brandSlug);
+    loadOverview();
+  }
+
+  async function resolveReport(id: string, status: 'resolved' | 'dismissed') {
+    await apiFetchClient(`/api/v1/admin/reports/${id}/resolve`, {
+      method: 'POST',
+      body: JSON.stringify({ status, resolutionNotes: 'Analisado via AGORA Admin.' }),
+    }, brandSlug);
+    loadOverview();
+  }
+
+  if (loading) return <div className="p-8 rounded-2xl agora-surface text-sm">A carregar AGORA Admin...</div>;
+  if (error || !data) {
+    return (
+      <div className="p-8 rounded-3xl agora-surface text-center space-y-4">
+        <Lock className="w-8 h-8 mx-auto text-amber-400" />
+        <div className="font-bold">Acesso restrito à administração AGORA</div>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+          Entre com uma conta com papel <code>agora_admin</code> (ex.: demo <code>admin@agora.charity</code>).
+        </p>
+        <Link href={withBrand('/entrar')} className="inline-block agora-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold">
+          Entrar como Admin Demo
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
+            <Shield className="w-4 h-4" /> Governança Operacional AGORA
+          </div>
+          <h1 className="text-2xl font-extrabold mt-1">AGORA Admin</h1>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            Moderação, denúncias, curadoria, auditoria e estado das integrações. Sem controlos de levantamento, custódia
+            ou ativação financeira AtlasCore.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-[11px] font-mono-num">
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">REAL_OPS=false</span>
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">WITHDRAWALS=false</span>
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">FINANCIAL=false</span>
+        </div>
+      </div>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl agora-surface">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Utilizadores / Orgs</div>
+          <div className="text-2xl font-mono-num font-extrabold mt-1">
+            {data.summary.usersCount} / {data.summary.orgsCount}
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl agora-surface">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Campanhas / Moderação</div>
+          <div className="text-2xl font-mono-num font-extrabold mt-1">
+            {data.summary.campaignsCount} / {data.summary.pendingModerationCount}
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl agora-surface">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Denúncias Abertas</div>
+          <div className="text-2xl font-mono-num font-extrabold mt-1">{data.summary.openReportsCount}</div>
+        </div>
+        <div className="p-4 rounded-2xl agora-surface">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Volume Confirmado (Sandbox)</div>
+          <div className="text-xl font-mono-num font-extrabold mt-1">
+            {formatMinorBRL(data.summary.confirmedVolumeMinor)}
+          </div>
+        </div>
+      </div>
+
+      {/* Integrations Status */}
+      <section className="p-6 rounded-3xl agora-surface space-y-4">
+        <h2 className="font-bold text-base flex items-center gap-2">
+          <Activity className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Estado das Integrações
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl agora-elevated">
+            <div className="font-bold">PagarPiX Engine</div>
+            <div className="mt-1 font-mono-num">{data.integrations.pagarpix.reachable ? 'ONLINE' : 'OFFLINE'} · schema {data.integrations.pagarpix.schemaVersion || '-'}</div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Tenant AGORA: {data.integrations.pagarpix.tenantConfigured ? 'Configurado' : 'Pendente'}</div>
+          </div>
+          <div className="p-3.5 rounded-xl agora-elevated">
+            <div className="font-bold">Atlas ID</div>
+            <div className="mt-1 font-mono-num">{data.integrations.atlasId.reachable ? 'ONLINE' : 'OFFLINE'}</div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Contrato HTTP autorizado</div>
+          </div>
+          <div className="p-3.5 rounded-xl agora-elevated">
+            <div className="font-bold">AI Gateway</div>
+            <div className="mt-1 font-mono-num">{data.integrations.aiGateway.configured ? 'LITELLM' : 'FALLBACK LOCAL'}</div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Modelo: {data.integrations.aiGateway.model}</div>
+          </div>
+          <div className="p-3.5 rounded-xl agora-elevated">
+            <div className="font-bold">WhatsApp</div>
+            <div className="mt-1 font-mono-num">{data.integrations.whatsapp.configured ? data.integrations.whatsapp.provider : 'WEB SHARE READY'}</div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Não bloqueante no deploy</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Campaigns Moderation & Featured Curation */}
+      <section className="p-6 rounded-3xl agora-surface space-y-4">
+        <h2 className="font-bold text-base">Campanhas, Moderação & Curadoria de Destaques</h2>
+        <div className="space-y-2.5 text-xs">
+          {data.campaigns.map((c: any) => (
+            <div key={c.id} className="p-3.5 rounded-xl agora-elevated flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="font-bold">{c.title}</div>
+                <div className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  {c.organization_name} · {c.visibility} · {c.status} ({c.moderation_status}) · {formatMinorBRL(c.confirmed_amount_minor)}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button onClick={() => moderateCampaign(c.id, 'approve')} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold inline-flex items-center gap-1 cursor-pointer">
+                  <CheckCircle2 className="w-3 h-3" /> Aprovar
+                </button>
+                <button onClick={() => moderateCampaign(c.id, 'reject')} className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold inline-flex items-center gap-1 cursor-pointer">
+                  <XCircle className="w-3 h-3" /> Rejeitar
+                </button>
+                <button onClick={() => moderateCampaign(c.id, 'toggle_featured')} className="px-2.5 py-1.5 rounded-lg agora-surface font-bold inline-flex items-center gap-1 cursor-pointer">
+                  <Star className={`w-3 h-3 ${c.is_featured ? 'text-amber-400 fill-amber-400' : ''}`} /> Destaque
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Reports & Audit Logs */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="p-6 rounded-3xl agora-surface space-y-3">
+          <h2 className="font-bold text-base">Denúncias ({data.reports.length})</h2>
+          {data.reports.length === 0 ? (
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Sem denúncias registadas.</p>
+          ) : (
+            data.reports.map((r: any) => (
+              <div key={r.id} className="p-3 rounded-xl agora-elevated text-xs space-y-2">
+                <div className="flex justify-between font-bold">
+                  <span>{r.campaign_title}</span>
+                  <span className="uppercase font-mono-num">{r.status}</span>
+                </div>
+                <p style={{ color: 'var(--text-secondary)' }}>{r.reason}</p>
+                {r.status === 'open' && (
+                  <div className="flex gap-2">
+                    <button onClick={() => resolveReport(r.id, 'resolved')} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">Resolver</button>
+                    <button onClick={() => resolveReport(r.id, 'dismissed')} className="px-2.5 py-1 rounded agora-surface font-bold cursor-pointer">Arquivar</button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="p-6 rounded-3xl agora-surface space-y-3">
+          <h2 className="font-bold text-base">Auditoria Recente</h2>
+          <div className="space-y-1.5 max-h-80 overflow-y-auto text-[11px] font-mono-num">
+            {data.auditLogs.slice(0, 20).map((a: any) => (
+              <div key={a.id} className="p-2.5 rounded-lg agora-elevated flex justify-between gap-2">
+                <span className="truncate"><strong>{a.action}</strong> · {a.resource_type}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{new Date(a.created_at).toLocaleTimeString('pt-BR')}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
