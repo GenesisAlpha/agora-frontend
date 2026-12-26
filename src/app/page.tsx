@@ -148,10 +148,10 @@ export default async function HomePage({
             </div>
 
             {/* Live Counter Metrics Strip */}
-            <div className="grid grid-cols-3 gap-3 pt-4 max-w-lg">
-              <div className="p-3.5 rounded-2xl agora-surface">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 max-w-lg">
+              <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl agora-surface">
                 <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Confirmado (Sandbox)</div>
-                <div className="text-sm sm:text-base font-bold mt-1 truncate">
+                <div className="text-base font-bold mt-1">
                   <AnimatedCounter value={totalConfirmedMinor} format="currency_minor" />
                 </div>
               </div>

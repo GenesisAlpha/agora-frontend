@@ -99,9 +99,9 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
           <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Denúncias Abertas</div>
           <div className="text-2xl font-mono-num font-extrabold mt-1">{data.summary.openReportsCount}</div>
         </div>
-        <div className="p-4 rounded-2xl agora-surface">
+        <div className="p-4 rounded-2xl agora-surface overflow-hidden">
           <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Volume Confirmado (Sandbox)</div>
-          <div className="text-xl font-mono-num font-extrabold mt-1">
+          <div className="text-base sm:text-xl font-mono-num font-extrabold mt-1">
             {formatMinorBRL(data.summary.confirmedVolumeMinor)}
           </div>
         </div>
