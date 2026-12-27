@@ -21,7 +21,7 @@ import { MobileContributeBar } from '@/components/MobileContributeBar';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL, getCampaignVisualGradient } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { getDemoCampaignBySlug, mergeDemoCampaigns , sanitizeCampaignTitle } from '@/lib/demo-campaigns';
+import { getDemoCampaignBySlug, mergeDemoCampaigns , sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -257,7 +257,7 @@ export default async function CampaignDetailPage({
                           {m.status === 'achieved' ? 'concluído' : m.status === 'in_progress' ? 'em curso' : 'planeado'}
                         </span>
                       </div>
-                      <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{m.description}</p>
+                      <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{sanitizeDisplayText(m.description)}</p>
                     </li>
                   ))}
                 </ol>
