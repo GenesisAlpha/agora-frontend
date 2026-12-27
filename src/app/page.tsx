@@ -33,7 +33,7 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string, string[] | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { brandSlug, isPreviewHost } = await getRequestBrand(searchParams);
   const brand = BRAND_CONFIG[brandSlug];
@@ -160,7 +160,7 @@ export default async function HomePage({
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
-      {/* 1. CINEMATIC HERO — Particle Rays WebGL + coração de fitas metálicas stage */}
+      {/* 1. CINEMATIC HERO — Particle Rays WebGL + metallic emblem stage */}
       <CinematicHero
         brandSlug={brandSlug}
         isPreviewHost={isPreviewHost}
