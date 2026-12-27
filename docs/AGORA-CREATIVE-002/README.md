@@ -33,8 +33,7 @@ Elevação visual completa do frontend AGORA mantendo todo o backend, Atlas ID, 
 - "Como funciona" em 4 passos (Criar → Mobilizar → Receber contribuições → Acompanhar) e Transparência sem promessas não implementadas.
 - Header: pesquisa de campanhas (xl+), CTA "Criar campanha" com BorderGlow, menu mobile reorganizado; Footer institucional mantido.
 
-### 2.4 Página de campanha (`src/app/app/page.tsx`)
-> **Nota:** caminho correto é `src/app/campanhas/[slug]/page.tsx`.
+### 2.4 Página de campanha (`src/app/campanhas/[slug]/page.tsx`)
 - Banda cinematográfica de capa + bloco de título editorial com chips de categoria/permanência/demonstrativa.
 - Galeria imersiva (`CampaignGallery.tsx`) com cross-fade, miniaturas e teclado.
 - Marcos em timeline vertical, atualizações, transparência (sem listar contribuições fictícias).
@@ -45,7 +44,7 @@ Elevação visual completa do frontend AGORA mantendo todo o backend, Atlas ID, 
 - `src/lib/demo-campaigns-data.ts` + `demo-campaigns.ts`: 18 campanhas completas em PT-BR (narrativa, marcos, atualizações, promotor fictício, localização, metas simuladas, progresso, `ends_at` real fixa), 6 grupos temáticos (3 novos slugs de categoria: `familias`, `protecao-animal`, `desporto-ambiente`).
 - Imagens: **45 WebP locais** (18 capas + 18 galerias + 9 categorias), geradas por IA com direção documental brasileira, sem hotlinks.
 - Isolamento: `is_demo=true`, slug `demo-*`, listadas apenas na marca AGORA; `/contribuir/demo-*` renderiza **aviso institucional sem iniciar checkout**; montantes simulados somados **nunca** entram nas métricas do hero (que usam exclusivamente dados do backend sandbox); favoritar em demo bloqueado com mensagem clara.
-- Sitemap inclui as 18 páginas (indexáveis, conteúdo publicalmente identificado como demonstração).
+- Sitemap inclui as 18 páginas (indexáveis, conteúdo publicamente identificado como demonstração).
 
 ### 2.6 Login / Dashboards
 - `/entrar`: painel duplo cinematográfico (ParticleRays + emblema + chips Atlas) com fluxo Atlas ID e contas demo intactos; estados de erro/sucesso/carregamento refinados.
