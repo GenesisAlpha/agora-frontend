@@ -33,7 +33,7 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<Record<string, string, string[] | undefined>>;
 }) {
   const { brandSlug, isPreviewHost } = await getRequestBrand(searchParams);
   const brand = BRAND_CONFIG[brandSlug];
@@ -160,7 +160,7 @@ export default async function HomePage({
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
-      {/* 1. CINEMATIC HERO — Particle Rays WebGL + metallic emblem stage */}
+      {/* 1. CINEMATIC HERO — Particle Rays WebGL + coração de fitas metálicas stage */}
       <CinematicHero
         brandSlug={brandSlug}
         isPreviewHost={isPreviewHost}
@@ -174,7 +174,6 @@ export default async function HomePage({
         subtitle={brand.heroSubtitle}
         ctaPrimary={brand.ctaPrimary}
         ctaSecondary={brand.ctaSecondary}
-        emblemAlt="Símbolo metálico oficial AGORA CHARITY em titânio escovado e ouro champagne"
         metrics={[
           { label: 'Confirmado (Sandbox)', value: totalConfirmedMinor, format: 'currency_minor' },
           { label: 'Apoios', value: totalSupporters },
