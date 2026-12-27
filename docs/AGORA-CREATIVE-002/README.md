@@ -33,7 +33,8 @@ Elevação visual completa do frontend AGORA mantendo todo o backend, Atlas ID, 
 - "Como funciona" em 4 passos (Criar → Mobilizar → Receber contribuições → Acompanhar) e Transparência sem promessas não implementadas.
 - Header: pesquisa de campanhas (xl+), CTA "Criar campanha" com BorderGlow, menu mobile reorganizado; Footer institucional mantido.
 
-### 2.4 Página de campanha (`src/app/campanhas/[slug]/page.tsx`)
+### 2.4 Página de campanha (`src/app/app/page.tsx`)
+> **Nota:** caminho correto é `src/app/campanhas/[slug]/page.tsx`.
 - Banda cinematográfica de capa + bloco de título editorial com chips de categoria/permanência/demonstrativa.
 - Galeria imersiva (`CampaignGallery.tsx`) com cross-fade, miniaturas e teclado.
 - Marcos em timeline vertical, atualizações, transparência (sem listar contribuições fictícias).
@@ -44,7 +45,7 @@ Elevação visual completa do frontend AGORA mantendo todo o backend, Atlas ID, 
 - `src/lib/demo-campaigns-data.ts` + `demo-campaigns.ts`: 18 campanhas completas em PT-BR (narrativa, marcos, atualizações, promotor fictício, localização, metas simuladas, progresso, `ends_at` real fixa), 6 grupos temáticos (3 novos slugs de categoria: `familias`, `protecao-animal`, `desporto-ambiente`).
 - Imagens: **45 WebP locais** (18 capas + 18 galerias + 9 categorias), geradas por IA com direção documental brasileira, sem hotlinks.
 - Isolamento: `is_demo=true`, slug `demo-*`, listadas apenas na marca AGORA; `/contribuir/demo-*` renderiza **aviso institucional sem iniciar checkout**; montantes simulados somados **nunca** entram nas métricas do hero (que usam exclusivamente dados do backend sandbox); favoritar em demo bloqueado com mensagem clara.
-- Sitemap inclui as 18 páginas (indexáveis, conteúdo publicamente identificado como demonstração).
+- Sitemap inclui as 18 páginas (indexáveis, conteúdo publicalmente identificado como demonstração).
 
 ### 2.6 Login / Dashboards
 - `/entrar`: painel duplo cinematográfico (ParticleRays + emblema + chips Atlas) com fluxo Atlas ID e contas demo intactos; estados de erro/sucesso/carregamento refinados.
@@ -80,3 +81,7 @@ Backend AGORA, AtlasCore Engine, PostgreSQL, Atlas ID, integração PagarPiX, we
 - O repositório não tinha testes automatizados nem lint configurados; o lint foi configurado como parte da missão; não foram criados novos testes (nenhuma suite existia para estender).
 - A preview Vercel é gerada automaticamente pelo Git integration do projeto `orbia7/agora-platform` ao fazer push da branch; a produção (`main`) deve ser integrada após a validação da preview pela Direção, conforme o método definido na missão.
 - Imagens demonstrativas são geradas por IA: retratos de pessoas não correspondem a indivíduos reais e nenhum beneficiário real é apresentado — cada campanha indica explicitamente o caráter fictício.
+
+## 6. Follow-up AGORA-CREATIVE-003 — Hero v3
+
+A pedido da Direção, o Hero ganhou o palco fotográfico **"Coração de Fitas Metálicas Abraçadas"** (fundo full-bleed com color-grade Midnight, recorte dedicado ao mobile) e a animação **Particle Rays v3** estilo Raycast (WebGL2, ouro champagne, ripples de clique, poeira com hover sparkle), mantendo o logo oficial, a identidade AJUDAR e todos os gates. Detalhes completos, validação e screenshots: **[HERO-V3.md](./HERO-V3.md)** · licenças em [ASSETS.md](./ASSETS.md).

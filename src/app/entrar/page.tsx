@@ -30,11 +30,12 @@ export default async function EntrarPage({
             }}
           >
             <ParticleRays
-              blueColor={isAgora ? '84, 135, 255' : '16, 185, 129'}
-              goldColor={isAgora ? '201, 155, 66' : '15, 76, 92'}
-              originX={0.24}
-              originY={0.14}
-              density={0.8}
+              color={isAgora ? '#C99B42' : '#10B981'}
+              particleColor={isAgora ? '#F2D48A' : '#6EE7B7'}
+              originX={0.3}
+              rayCount={9}
+              particleCount={8000}
+              introDuration={1.5}
             />
             <div
               aria-hidden="true"
