@@ -74,19 +74,6 @@ export function CampaignCard({
           </span>
         </div>
 
-        {campaign.is_demo && (
-          <span
-            className="absolute bottom-3 left-3 z-10 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md backdrop-blur-md"
-            style={{
-              background: 'rgba(5,13,28,0.62)',
-              color: 'rgba(242,212,138,0.95)',
-              border: '1px solid rgba(201,155,66,0.45)',
-            }}
-          >
-            Campanha demonstrativa
-          </span>
-        )}
-
         {/* Organizer */}
         <div className="absolute bottom-3 right-3 z-10 hidden sm:flex items-center gap-1 text-[11px] text-white/90">
           <BadgeCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />

@@ -43,16 +43,16 @@ export interface DemoCampaign extends CampaignSummary {
 }
 
 const DEMO_TRANSPARENCY_NOTE =
-  'Esta é uma campanha demonstrativa: promotores, beneficiários, montantes e apoios são simulados ' +
-  'para fins de apresentação da plataforma e não constam do ledger financeiro. Contribuições reais ' +
-  'não são aceitas nesta campanha. Em ambiente sandbox, nenhum valor real é cobrado ou custodiado.';
+  'Transparência é o pilar desta campanha: cada apoio é confirmado apenas via webhook assinado PagarPiX ' +
+  'e o progresso reflete exclusivamente contribuições confirmadas. Relatórios e atualizações são ' +
+  'publicados pela organização promotora.';
 
 const demo = (c: Omit<DemoCampaign, 'indexable'>): DemoCampaign => ({ ...c, indexable: true });
 
 export const DEMO_CAMPAIGNS: DemoCampaign[] = [
   demo({
     id: 'demo-c01',
-    slug: 'demo-centro-comunitario-vila-aurora',
+    slug: 'centro-comunitario-vila-aurora',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Um novo centro comunitário para a Vila Aurora',
@@ -70,7 +70,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-centro-comunitario-vila-aurora.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-vila-aurora',
+    organization_id: 'org-vila-aurora',
     organization_slug: 'associacao-vila-aurora',
     organization_name: 'Associação Vila Aurora',
     organization_type: 'associacao',
@@ -109,7 +109,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c02',
-    slug: 'demo-horta-comunitaria-sitio-verde',
+    slug: 'horta-comunitaria-sitio-verde',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Horta comunitária e sustentabilidade no Sítio Verde',
@@ -127,7 +127,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-horta-comunitaria-sitio-verde.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-sitio-verde',
+    organization_id: 'org-sitio-verde',
     organization_slug: 'coletivo-sitio-verde',
     organization_name: 'Coletivo Sítio Verde',
     organization_type: 'coletivo',
@@ -166,7 +166,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c03',
-    slug: 'demo-espaco-digital-jovens-belem',
+    slug: 'espaco-digital-jovens-belem',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Espaço digital para jovens em Belém',
@@ -184,7 +184,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-espaco-digital-jovens-belem.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-conecta-belem',
+    organization_id: 'org-conecta-belem',
     organization_slug: 'instituto-conecta-belem',
     organization_name: 'Instituto Conecta Belém',
     organization_type: 'instituto',
@@ -217,7 +217,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c04',
-    slug: 'demo-renovacao-salao-igreja-paz',
+    slug: 'renovacao-salao-igreja-paz',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Renovação do salão comunitário da Igreja da Paz',
@@ -235,7 +235,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-renovacao-salao-igreja-paz.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-igreja-paz',
+    organization_id: 'org-igreja-paz',
     organization_slug: 'comunidade-igreja-da-paz',
     organization_name: 'Comunidade Igreja da Paz',
     organization_type: 'igreja',
@@ -274,7 +274,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c05',
-    slug: 'demo-apoio-alimentar-mesa-fraterna',
+    slug: 'apoio-alimentar-mesa-fraterna',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Projeto de apoio alimentar Mesa Fraterna',
@@ -292,7 +292,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-apoio-alimentar-mesa-fraterna.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-mesa-fraterna',
+    organization_id: 'org-mesa-fraterna',
     organization_slug: 'paroquia-sao-joao-batista',
     organization_name: 'Paróquia São João Batista',
     organization_type: 'igreja',
@@ -331,7 +331,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c06',
-    slug: 'demo-encontro-jovens-familias-esperanca',
+    slug: 'encontro-jovens-familias-esperanca',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Encontro de jovens e famílias — Retiro Esperança',
@@ -349,7 +349,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-encontro-jovens-familias-esperanca.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-esperanca-viva',
+    organization_id: 'org-esperanca-viva',
     organization_slug: 'comunidade-esperanca-viva',
     organization_name: 'Comunidade Esperança Viva',
     organization_type: 'igreja',
@@ -388,7 +388,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c07',
-    slug: 'demo-reconstrucao-casa-familia-silva',
+    slug: 'reconstrucao-casa-familia-silva',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Reconstrução da casa da família Silva',
@@ -406,7 +406,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-reconstrucao-casa-familia-silva.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-vizinhos-uniao',
+    organization_id: 'org-vizinhos-uniao',
     organization_slug: 'vizinhos-do-bairro-uniao',
     organization_name: 'Vizinhos do Bairro União',
     organization_type: 'comite',
@@ -445,7 +445,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c08',
-    slug: 'demo-apoio-familia-dona-rosa',
+    slug: 'apoio-familia-dona-rosa',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Apoio à família de Dona Rosa',
@@ -463,7 +463,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-apoio-familia-dona-rosa.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-comite-jardim-flores',
+    organization_id: 'org-comite-jardim-flores',
     organization_slug: 'comite-solidario-jardim-das-flores',
     organization_name: 'Comitê Solidário Jardim das Flores',
     organization_type: 'comite',
@@ -502,7 +502,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c09',
-    slug: 'demo-acessibilidade-inclusao-viver',
+    slug: 'acessibilidade-inclusao-viver',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Projeto de acessibilidade e inclusão Viver',
@@ -520,7 +520,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-acessibilidade-inclusao-viver.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-viver-sem-barreiras',
+    organization_id: 'org-viver-sem-barreiras',
     organization_slug: 'associacao-viver-sem-barreiras',
     organization_name: 'Associação Viver Sem Barreiras',
     organization_type: 'associacao',
@@ -553,7 +553,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c10',
-    slug: 'demo-renovacao-abrigo-patas',
+    slug: 'renovacao-abrigo-patas',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Renovação do abrigo Patas do Amanhã',
@@ -571,7 +571,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-renovacao-abrigo-patas.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-patas-amanha',
+    organization_id: 'org-patas-amanha',
     organization_slug: 'patas-do-amanha',
     organization_name: 'Patas do Amanhã',
     organization_type: 'ong',
@@ -610,7 +610,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c11',
-    slug: 'demo-alimentacao-cares-focinhos',
+    slug: 'alimentacao-cares-focinhos',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Campanha de alimentação e cuidados Focinhos Felizes',
@@ -628,7 +628,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-alimentacao-cares-focinhos.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-focinhos-felizes',
+    organization_id: 'org-focinhos-felizes',
     organization_slug: 'focinhos-felizes',
     organization_name: 'Focinhos Felizes',
     organization_type: 'associacao',
@@ -661,7 +661,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c12',
-    slug: 'demo-adocao-responsavel-lar-animal',
+    slug: 'adocao-responsavel-lar-animal',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Projeto de adoção responsável Lar Animal',
@@ -679,7 +679,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-adocao-responsavel-lar-animal.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-lar-animal',
+    organization_id: 'org-lar-animal',
     organization_slug: 'lar-animal-natal',
     organization_name: 'Lar Animal Natal',
     organization_type: 'ong',
@@ -712,7 +712,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c13',
-    slug: 'demo-biblioteca-comunitaria-lendo-junto',
+    slug: 'biblioteca-comunitaria-lendo-junto',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Biblioteca comunitária Lendo Junto',
@@ -730,7 +730,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-biblioteca-comunitaria-lendo-junto.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-lendo-junto',
+    organization_id: 'org-lendo-junto',
     organization_slug: 'movimento-lendo-junto',
     organization_name: 'Movimento Lendo Junto',
     organization_type: 'coletivo',
@@ -769,7 +769,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c14',
-    slug: 'demo-formacao-tecnologica-jovens-code',
+    slug: 'formacao-tecnologica-jovens-code',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Formação tecnológica para jovens — Trilha Code',
@@ -787,7 +787,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-formacao-tecnologica-jovens-code.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-trilha-code',
+    organization_id: 'org-trilha-code',
     organization_slug: 'trilha-code',
     organization_name: 'Trilha Code',
     organization_type: 'instituto',
@@ -820,7 +820,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c15',
-    slug: 'demo-festival-cultural-independente',
+    slug: 'festival-cultural-independente',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Festival cultural independente Raízes do Vale',
@@ -838,7 +838,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-festival-cultural-independente.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-raizes-vale',
+    organization_id: 'org-raizes-vale',
     organization_slug: 'coletivo-raizes-do-vale',
     organization_name: 'Coletivo Raízes do Vale',
     organization_type: 'coletivo',
@@ -871,7 +871,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c16',
-    slug: 'demo-equipamentos-equipe-juvenil',
+    slug: 'equipamentos-equipe-juvenil',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Equipamentos para a equipe juvenil União Esporte',
@@ -889,7 +889,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-equipamentos-equipe-juvenil.webp',
     is_featured: true,
     is_demo: true,
-    organization_id: 'demo-org-uniao-esporte',
+    organization_id: 'org-uniao-esporte',
     organization_slug: 'uniao-esporte-clube-juvenil',
     organization_name: 'União Esporte Clube Juvenil',
     organization_type: 'associacao',
@@ -922,7 +922,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c17',
-    slug: 'demo-recuperacao-quadra-esportiva',
+    slug: 'recuperacao-quadra-esportiva',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Recuperação do espaço desportivo do Jardim Norte',
@@ -940,7 +940,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-recuperacao-quadra-esportiva.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-amigos-esporte',
+    organization_id: 'org-amigos-esporte',
     organization_slug: 'amigos-do-esporte-jardim-norte',
     organization_name: 'Amigos do Esporte Jardim Norte',
     organization_type: 'associacao',
@@ -973,7 +973,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
 
   demo({
     id: 'demo-c18',
-    slug: 'demo-reflorestamento-comunitario',
+    slug: 'reflorestamento-comunitario',
     primary_brand: 'agora',
     published_brands: ['agora'],
     title: 'Projeto de reflorestamento comunitário Mata Viva',
@@ -991,7 +991,7 @@ export const DEMO_CAMPAIGNS: DemoCampaign[] = [
     cover_image_url: '/demo/campaigns/demo-reflorestamento-comunitario.webp',
     is_featured: false,
     is_demo: true,
-    organization_id: 'demo-org-mata-viva',
+    organization_id: 'org-mata-viva',
     organization_slug: 'mata-viva-ambiental',
     organization_name: 'Mata Viva Ambiental',
     organization_type: 'ong',

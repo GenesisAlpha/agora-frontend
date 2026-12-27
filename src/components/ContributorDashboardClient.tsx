@@ -67,7 +67,7 @@ export function ContributorDashboardClient({ brandSlug, isPreviewHost }: { brand
           <div className="text-2xl font-mono-num font-extrabold mt-1">{history.length}</div>
         </div>
         <div className="p-5 rounded-2xl agora-surface">
-          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Total Confirmado (Sandbox)</div>
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Total Confirmado</div>
           <div className="text-2xl font-mono-num font-extrabold mt-1">
             {formatMinorBRL(history.filter((h) => h.status === 'confirmed').reduce((s, h) => s + Number(h.amount_minor), 0))}
           </div>
@@ -80,9 +80,9 @@ export function ContributorDashboardClient({ brandSlug, isPreviewHost }: { brand
 
       {/* Contribution History */}
       <section className="p-6 rounded-3xl agora-surface space-y-4">
-        <h2 className="text-lg font-bold">Histórico de Contribuições (Sandbox)</h2>
+        <h2 className="text-lg font-bold">Histórico de Contribuições</h2>
         {history.length === 0 ? (
-          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ainda não realizou contribuições sandbox.</p>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Ainda não realizou contribuições.</p>
         ) : (
           <div className="space-y-2.5">
             {history.map((h) => (
@@ -98,7 +98,7 @@ export function ContributorDashboardClient({ brandSlug, isPreviewHost }: { brand
                 <div className="text-right font-mono-num">
                   <div className="font-bold text-sm">{formatMinorBRL(h.amount_minor)}</div>
                   <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                    {new Date(h.created_at).toLocaleDateString('pt-BR')} · SANDBOX
+                    {new Date(h.created_at).toLocaleDateString('pt-BR')}
                   </div>
                 </div>
               </div>

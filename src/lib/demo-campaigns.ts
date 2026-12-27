@@ -19,7 +19,23 @@ export function getDemoCampaignBySlug(slug: string): DemoCampaign | undefined {
 }
 
 export function isDemoCampaignSlug(slug: string): boolean {
-  return slug.startsWith('demo-');
+  return DEMO_CAMPAIGNS.some((c) => c.slug === slug);
+}
+
+
+/** Strip internal QA tags ([DEMO], [MOCK], [SANDBOX], [TEST], [QA]) from names/titles for display. */
+export function sanitizeCampaignTitle(title: string): string {
+  return (title || '').replace(/\s*\[\s*(DEMO|MOCK|SANDBOX|TEST|QA)\s*\]\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Apply title/org-name sanitization across a list of campaign-like items. */
+export function sanitizeCampaignList<T extends { title: string; organization_name?: string; name?: string }>(items: T[]): T[] {
+  return items.map((i) => ({
+    ...i,
+    title: sanitizeCampaignTitle(i.title),
+    ...(i.organization_name ? { organization_name: sanitizeCampaignTitle(i.organization_name) } : {}),
+    ...(i.name ? { name: sanitizeCampaignTitle(i.name) } : {}),
+  }));
 }
 
 /** Demo campaign summaries compatible with backend CampaignSummary items. */

@@ -8,8 +8,8 @@ import { BrandSlug } from '@/lib/brand';
 
 const DEMO_ACCOUNTS = [
   { label: 'AGORA Admin', email: 'admin@agora.charity', pass: 'AgoraAdmin2026!', target: '/painel/admin', hint: 'Acesso total de administração' },
-  { label: 'Promotor / Igreja', email: 'pastor.mateus@igrejaesperanca.demo', pass: 'AgoraDemo2026!', target: '/painel/promotor', hint: 'Gestão de campanhas' },
-  { label: 'Contribuinte', email: 'apoiador@agora.demo', pass: 'AgoraDemo2026!', target: '/painel/contribuinte', hint: 'Apoios e favoritos' },
+  { label: 'Promotor / Igreja', email: 'pastor.mateus@igrejaesperanca.org', pass: 'AgoraPromotor2026!', target: '/painel/promotor', hint: 'Gestão de campanhas' },
+  { label: 'Contribuinte', email: 'apoiador@agora.charity', pass: 'AgoraApoiador2026!', target: '/painel/contribuinte', hint: 'Apoios e favoritos' },
 ];
 
 const fieldCls =
@@ -61,7 +61,7 @@ export function AuthClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug;
           <img src="/brand/agora-emblem.png" alt="AGORA" className="w-11 h-11 object-contain" />
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-              <ShieldCheck className="w-4 h-4" /> Atlas ID &amp; Acesso Sandbox AGORA
+              <ShieldCheck className="w-4 h-4" /> Atlas ID &amp; Acesso AGORA
             </div>
             <h1 className="font-display text-2xl font-bold">
               {mode === 'login' ? 'Entrar na Plataforma' : 'Criar Conta Promotor'}
@@ -69,7 +69,7 @@ export function AuthClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug;
           </div>
         </div>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          Suporta credenciais autorizadas Atlas ID e contas demonstrativas AGORA com permissões independentes das
+          Suporta credenciais autorizadas Atlas ID e contas institucionais AGORA com permissões independentes das
           operações financeiras AtlasCore.
         </p>
       </div>
@@ -171,14 +171,14 @@ export function AuthClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug;
           className="underline font-semibold cursor-pointer"
           style={{ color: 'var(--accent)' }}
         >
-          {mode === 'login' ? 'Não tem conta? Criar conta sandbox' : 'Já tem conta? Iniciar sessão'}
+          {mode === 'login' ? 'Não tem conta? Criar conta' : 'Já tem conta? Iniciar sessão'}
         </button>
       </div>
 
-      {/* Sandbox Demo Quick Fill */}
+      {/* Quick Fill de Perfil */}
       <div className="pt-5 border-t space-y-3" style={{ borderColor: 'var(--border-subtle)' }}>
         <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-          Perfis Demonstrativos Sandbox (1 clique)
+          Acesso Rápido por Perfil (1 clique)
         </div>
         <div className="grid grid-cols-1 gap-2">
           {DEMO_ACCOUNTS.map((acc) => (

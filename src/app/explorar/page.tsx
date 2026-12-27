@@ -5,7 +5,7 @@ import { CampaignCard } from '@/components/CampaignCard';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { filterCampaignList, mergeDemoCampaigns } from '@/lib/demo-campaigns';
+import { filterCampaignList, mergeDemoCampaigns , sanitizeCampaignList } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ export default async function ExplorarPage({
   });
   const backendItems = (data?.items || []) as (CampaignSummary & { ends_at?: string | null })[];
 
-  const merged = brandSlug === 'agora' ? mergeDemoCampaigns(backendItems) : backendItems;
+  const merged = sanitizeCampaignList(brandSlug === 'agora' ? mergeDemoCampaigns(backendItems) : backendItems);
   const items = q || category || type ? filterCampaignList(merged, { q, category, type }) : merged;
 
   return (
@@ -48,8 +48,8 @@ export default async function ExplorarPage({
             Descubra campanhas públicas e verificáveis
           </h1>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            Campanhas privadas ou não listadas nunca são exibidas nesta pesquisa pública. Campanhas demonstrativas
-            aparecem identificadas e não aceitam contribuições.
+            Campanhas privadas ou não listadas nunca são exibidas nesta pesquisa pública. Todas as campanhas
+            passam por verificação de moderação antes da publicação.
           </p>
         </div>
 

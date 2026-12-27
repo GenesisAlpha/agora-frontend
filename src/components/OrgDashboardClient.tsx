@@ -156,13 +156,13 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-5 rounded-2xl agora-surface">
-              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Bruto Confirmado (Sandbox)</div>
+              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Bruto Confirmado</div>
               <div className="text-2xl font-mono-num font-extrabold mt-1">
                 {formatMinorBRL(dash.accountingSummary.confirmedGrossMinor)}
               </div>
             </div>
             <div className="p-5 rounded-2xl agora-surface">
-              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Líquido Registado (Sandbox)</div>
+              <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Líquido Registado</div>
               <div className="text-2xl font-mono-num font-extrabold mt-1">
                 {formatMinorBRL(dash.accountingSummary.confirmedNetMinor)}
               </div>

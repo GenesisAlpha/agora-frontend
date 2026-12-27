@@ -93,8 +93,7 @@ export function AppShell({
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
-            <strong>AMBIENTE SANDBOX PAGARPIX</strong> · Operação demonstrativa sem fundos reais ·{' '}
-            <code className="font-mono-num">REAL_OPS_ENABLED=false</code>
+            <strong>AGORA CHARITY</strong> · Contribuições confirmadas via webhook assinado PagarPiX
           </span>
         </span>
       </div>
@@ -345,12 +344,12 @@ export function AppShell({
             </div>
             <p className="text-xs leading-relaxed max-w-md" style={{ color: 'var(--text-muted)' }}>
               Infraestrutura multi-brand para comunidades, igrejas, associações, organizações e causas solidárias.
-              Integrada como cliente empresarial de referência PagarPiX em modo sandbox demonstrativo, sem custódia nem
-              levantamentos reais nesta fase.
+              Integrada como cliente empresarial de referência PagarPiX, com confirmação de contribuições
+              via webhook assinado e prestação de contas pública.
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">REAL_OPS_ENABLED=false</span>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">WITHDRAWALS=false</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">PAGARPIX v1</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">WEBHOOKS HMAC-SHA256</span>
               <span className="px-2.5 py-1 rounded-lg agora-surface">PWA INSTALLABLE</span>
             </div>
           </div>
@@ -386,7 +385,7 @@ export function AppShell({
             <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
               <li><Link href="/?brand=agora" className="hover:underline">Agora.Charity (Institucional & Projetos)</Link></li>
               <li><Link href="/?brand=ajudar" className="hover:underline">Ajudar.Charity (Solidariedade & Causas)</Link></li>
-              <li><span style={{ color: 'var(--text-muted)' }}>PagarPiX Merchant API v1 (Sandbox)</span></li>
+              <li><span style={{ color: 'var(--text-muted)' }}>PagarPiX Merchant API v1</span></li>
               <li><span style={{ color: 'var(--text-muted)' }}>Atlas ID (Contrato Autorizado)</span></li>
             </ul>
           </div>

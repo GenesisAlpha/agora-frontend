@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Users } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 import { CampaignCard } from '@/components/CampaignCard';
 import { apiFetchServer } from '@/lib/api';
 import { getRequestBrand } from '@/lib/server-brand';
@@ -21,7 +22,7 @@ export default async function CommunityDetailPage({
   });
   if (!data?.community) notFound();
 
-  const { community, campaigns } = data;
+  const community = { ...data.community, name: sanitizeCampaignTitle(data.community.name), organization_name: sanitizeCampaignTitle(data.community.organization_name) }, campaigns = sanitizeCampaignList(data.campaigns || []);
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>

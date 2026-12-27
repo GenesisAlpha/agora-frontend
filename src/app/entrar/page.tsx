@@ -71,7 +71,7 @@ export default async function EntrarPage({
                   : 'Campanhas de saúde, emergências, proteção animal e apoio familiar com acompanhamento público de cada contribuição confirmada.'}
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['Atlas ID', 'PagarPiX Sandbox', 'PWA Instalável', 'Multi-Tenant'].map((chip) => (
+                {['Atlas ID', 'PagarPiX', 'PWA Instalável', 'Multi-Tenant'].map((chip) => (
                   <span
                     key={chip}
                     className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg border"

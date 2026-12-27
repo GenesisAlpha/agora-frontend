@@ -11,7 +11,6 @@ export function CampaignActionsClient({
   brandSlug,
   whatsappSummary,
   domain,
-  isDemo,
 }: {
   campaignId: string;
   campaignTitle: string;
@@ -19,7 +18,6 @@ export function CampaignActionsClient({
   brandSlug: string;
   whatsappSummary: string;
   domain: string;
-  isDemo?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [favMsg, setFavMsg] = useState('');
@@ -57,10 +55,6 @@ export function CampaignActionsClient({
   }
 
   async function toggleFavorite() {
-    if (isDemo) {
-      setFavMsg('Favoritos indisponíveis em campanhas demonstrativas.');
-      return;
-    }
     const res = await apiFetchClient<{ favorited?: boolean; error?: string }>(
       `/api/v1/campaigns/${campaignId}/favorite`,
       { method: 'POST' },

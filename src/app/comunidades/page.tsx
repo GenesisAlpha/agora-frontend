@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Users } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 import { apiFetchServer } from '@/lib/api';
 import { getRequestBrand } from '@/lib/server-brand';
 
@@ -13,7 +14,7 @@ export default async function ComunidadesPage({
 }) {
   const { brandSlug, isPreviewHost } = await getRequestBrand(searchParams);
   const data = await apiFetchServer<{ items: any[] }>('/api/v1/communities', { brand: brandSlug });
-  const communities = data?.items || [];
+  const communities = sanitizeCampaignList(data?.items || []);
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>

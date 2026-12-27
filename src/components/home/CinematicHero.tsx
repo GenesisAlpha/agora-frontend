@@ -250,7 +250,7 @@ export function CinematicHero({
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10B981' }} />
-              Webhooks PagarPiX v1 · Sandbox
+              Webhooks PagarPiX v1
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--particle-blue)' }} />

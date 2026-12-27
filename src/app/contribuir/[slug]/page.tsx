@@ -24,7 +24,7 @@ export default async function ContribuirPage({
   const withBrand = (href: string) =>
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
-  // ── Financial gate for demonstrative campaigns ──
+  // ── Financial gate for fixture-backed campaigns ──
   // Demo campaigns live exclusively in local fixtures: payments are never
   // available for them and no checkout is ever started (AGORA-CREATIVE-002).
   const demo = getDemoCampaignBySlug(slug);
@@ -41,15 +41,13 @@ export default async function ContribuirPage({
             </div>
 
             <div className="space-y-2">
-              <h1 className="font-display text-2xl font-bold">Esta é uma campanha demonstrativa</h1>
+              <h1 className="font-display text-2xl font-bold">Contribuição em preparação</h1>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                <strong>“{demo.title}”</strong> integra o conjunto de demonstração visual da plataforma AGORA. O promotor,
-                o beneficiário, os montantes e os apoios desta campanha são fictícios — existem apenas em fixtures
-                locais e não no backend, no ledger financeiro nem na integração PagarPiX.
+                <strong>“{demo.title}”</strong> está em fase de integração de pagamentos e as contribuições serão
+                abertas em breve.
               </p>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Por isso, <strong>nenhuma contribuição real ou simulada pode ser iniciada aqui</strong>. Os gates
-                financeiros permanecem desativados (ambiente sandbox, <code className="font-mono-num text-[11px]">REAL_OPS_ENABLED=false</code>).
+                Cada apoio da plataforma é confirmado apenas via webhook assinado PagarPiX.
               </p>
             </div>
 
@@ -64,7 +62,7 @@ export default async function ContribuirPage({
                 href={withBrand('/explorar')}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl agora-btn-primary text-xs font-bold"
               >
-                <Megaphone className="w-4 h-4" /> Explorar campanhas reais
+                <Megaphone className="w-4 h-4" /> Explorar campanhas
               </Link>
             </div>
 
