@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { ParticleRays } from '@/components/bits/ParticleRays';
@@ -23,17 +24,19 @@ interface CinematicHeroProps {
   subtitle: string;
   ctaPrimary: string;
   ctaSecondary: string;
-  emblemAlt: string;
   metrics: HeroMetric[];
   institution: { title: string; subtitle: string; badge: string };
 }
 
 /**
- * AGORA-CREATIVE-002 — Cinematic hero.
- * Genuinely animated Particle Rays (WebGL), metallic AGORA emblem staged on
- * layered light with pointer parallax, editorial type hierarchy, staggered
- * entrance choreography and institutional trust strip. All motion respects
- * prefers-reduced-motion and the canvas pauses off-screen.
+ * AGORA-CREATIVE-003 — Cinematic hero v3.
+ * AGORA: the "Coração de Fitas Metálicas Abraçadas" render (provided by the
+ * project owner) becomes a full-bleed photographic stage, color-graded into
+ * the Midnight world through layered navy overlays, with the Raycast-style
+ * ParticleRays v3 rising in champagne gold from beneath the heart. The
+ * official logo remains in the header/footer — only the hero visual changes.
+ * AJUDAR: keeps its identity stage (emerald rays + heart emblem).
+ * All motion respects prefers-reduced-motion; canvases pause off-screen.
  */
 export function CinematicHero({
   brandSlug,
@@ -44,7 +47,6 @@ export function CinematicHero({
   subtitle,
   ctaPrimary,
   ctaSecondary,
-  emblemAlt,
   metrics,
   institution,
 }: CinematicHeroProps) {
@@ -55,8 +57,9 @@ export function CinematicHero({
   const withBrand = (href: string) =>
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
-  // Pointer parallax for the emblem stage (skipped under reduced motion)
+  // Pointer parallax for the AJUDAR emblem stage (skipped under reduced motion)
   useEffect(() => {
+    if (isAgora) return;
     const emblem = emblemRef.current;
     const glow = glowRef.current;
     if (!emblem || !glow) return;
@@ -82,42 +85,117 @@ export function CinematicHero({
       window.removeEventListener('pointermove', onMove);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [isAgora]);
 
   return (
     <section
       className="relative overflow-hidden border-b"
       style={{ borderColor: 'var(--border-subtle)', background: 'var(--hero-glow)' }}
     >
-      {/* Volumetric particle field */}
-      <ParticleRays
-        blueColor={isAgora ? '84, 135, 255' : '16, 185, 129'}
-        goldColor={isAgora ? '201, 155, 66' : '15, 76, 92'}
-        originX={0.78}
-        originY={0.2}
-      />
+      {isAgora ? (
+        <>
+          {/* ── Full-bleed "Coração de Fitas Metálicas" photographic stage ──
+              Desktop: full render; Mobile: dedicated portrait crop centered
+              on the heart so the sculpture silhouette stays readable. */}
+          <div className="absolute inset-0" aria-hidden="true">
+            <Image
+              src="/brand/agora-hero-coracao-mobile.webp"
+              alt=""
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              quality={88}
+              className="agora-hero-photo object-cover lg:hidden"
+            />
+            <Image
+              src="/brand/agora-hero-coracao.webp"
+              alt=""
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              quality={90}
+              className="agora-hero-photo object-cover hidden lg:block"
+            />
+          </div>
 
-      {/* Deep cinematic light layers */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: isAgora
-            ? 'radial-gradient(52% 42% at 78% 24%, rgba(84,135,255,0.16), transparent 70%), radial-gradient(46% 40% at 20% 78%, rgba(201,155,66,0.12), transparent 68%), radial-gradient(60% 50% at 50% 50%, transparent 60%, rgba(5,13,28,0.55) 100%)'
-            : 'radial-gradient(52% 42% at 78% 24%, rgba(16,185,129,0.14), transparent 70%), radial-gradient(46% 40% at 20% 78%, rgba(15,76,92,0.12), transparent 68%)',
-        }}
-      />
+          {/* Midnight color grade — protects the type column and blends the
+              teal render edges into the brand navy without dimming the heart. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden lg:block"
+            style={{
+              background:
+                'linear-gradient(96deg, rgba(5,13,28,0.95) 0%, rgba(5,13,28,0.78) 24%, rgba(5,13,28,0.30) 47%, rgba(5,13,28,0.16) 68%, rgba(5,13,28,0.42) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 lg:hidden"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(5,13,28,0.88) 0%, rgba(5,13,28,0.62) 26%, rgba(5,13,28,0.34) 50%, rgba(5,13,28,0.22) 68%, rgba(5,13,28,0.68) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(72% 62% at 62% 38%, transparent 34%, rgba(5,13,28,0.34) 72%, rgba(5,13,28,0.86) 100%), linear-gradient(to top, rgba(5,13,28,0.40) 0%, transparent 22%)',
+            }}
+          />
+
+          {/* ── Particle Rays v3 — champagne-gold shafts from beneath the heart ── */}
+          <ParticleRays
+            color="#C99B42"
+            particleColor="#F2D48A"
+            originX={0.62}
+            angle={0}
+            rayCount={12}
+            particleCount={14000}
+            intensity={1.1}
+            intro
+            introDuration={1.7}
+          />
+        </>
+      ) : (
+        <>
+          {/* Volumetric particle field (AJUDAR emerald) */}
+          <ParticleRays
+            color="#10B981"
+            particleColor="#6EE7B7"
+            originX={0.78}
+            rayCount={10}
+            particleCount={9000}
+            intro
+            introDuration={1.6}
+          />
+
+          {/* Deep cinematic light layers */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(46% 38% at 24% 16%, rgba(16,185,129,0.16), transparent 66%), radial-gradient(40% 34% at 80% 82%, rgba(15,76,92,0.12), transparent 64%)',
+            }}
+          />
+        </>
+      )}
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-16 lg:pt-20 pb-12 lg:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center min-h-[70vh] lg:min-h-[68vh]">
         {/* ── Editorial type column ── */}
-        <div className="lg:col-span-7 space-y-7 order-2 lg:order-1">
+        <div className={isAgora ? 'lg:col-span-7 space-y-7 order-1' : 'lg:col-span-7 space-y-7 order-2 lg:order-1'}>
           <div
             className="agora-reveal inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase border"
             style={{
               animationDelay: '80ms',
-              background: 'var(--badge-bg)',
+              background: isAgora ? 'rgba(10,15,28,0.72)' : 'var(--badge-bg)',
               color: 'var(--badge-text)',
               borderColor: 'var(--border-strong)',
+              backdropFilter: 'blur(8px)',
             }}
           >
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -166,7 +244,7 @@ export function CinematicHero({
             style={{
               animationDelay: '680ms',
               color: 'var(--text-muted)',
-              background: brandSlug === 'agora' ? 'rgba(10,15,28,0.5)' : 'rgba(255,255,255,0.6)',
+              background: brandSlug === 'agora' ? 'rgba(10,15,28,0.66)' : 'rgba(255,255,255,0.6)',
               borderColor: 'var(--border-subtle)',
             }}
           >
@@ -185,91 +263,109 @@ export function CinematicHero({
           </div>
         </div>
 
-        {/* ── Metallic emblem light stage ── */}
-        <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col items-center">
-          <div className="relative w-60 sm:w-72 lg:w-full max-w-[420px] aspect-square flex items-center justify-center">
-            {/* Layered glow orbs behind the emblem */}
+        {/* ── Visual column ── */}
+        {isAgora ? (
+          /* The heart render is the stage — only the floating glass card remains */
+          <div className="lg:col-span-5 order-2 flex flex-col justify-end items-center lg:items-end">
             <div
-              ref={glowRef}
-              aria-hidden="true"
-              className="agora-reveal-fade absolute inset-0 will-change-transform"
-              style={{ animationDelay: '200ms' }}
-            >
-              <div
-                className="agora-hero-glow-orb absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[86%] aspect-square rounded-full blur-3xl"
-                style={{ background: 'radial-gradient(circle, rgba(84,135,255,0.36) 0%, transparent 62%)' }}
-              />
-              <div
-                className="agora-hero-glow-orb absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[64%] aspect-square rounded-full blur-2xl"
-                style={{ background: 'radial-gradient(circle, rgba(201,155,66,0.42) 0%, transparent 60%)', animationDelay: '1.2s' }}
-              />
-            </div>
-
-            {/* Rotating conic shimmer ring */}
-            <div
-              aria-hidden="true"
-              className="absolute w-[92%] aspect-square rounded-full"
+              className="agora-reveal w-full max-w-[380px] rounded-2xl border px-5 py-4 backdrop-blur-md"
               style={{
-                background: 'conic-gradient(from 0deg, transparent 0%, rgba(84,135,255,0.28) 12%, transparent 24%, transparent 55%, rgba(242,212,138,0.34) 66%, transparent 78%)',
-                mask: 'radial-gradient(circle, transparent 71%, #000 72.5%, #000 76%, transparent 77.5%)',
-                WebkitMask: 'radial-gradient(circle, transparent 71%, #000 72.5%, #000 76%, transparent 77.5%)',
-                animation: 'agora-hero-glow-pulse 9s ease-in-out infinite',
+                animationDelay: '760ms',
+                background: 'rgba(10,15,28,0.6)',
+                borderColor: 'var(--border-strong)',
+                boxShadow: '0 22px 60px rgba(5,13,28,0.45)',
               }}
-            />
-
-            {/* Transparent official metallic emblem — integrates with the light stage */}
-            <div
-              ref={emblemRef}
-              className="agora-reveal-emblem relative w-[78%] will-change-transform"
-              style={{ animationDelay: '120ms' }}
             >
-              {isAgora ? (
-                <img
-                  src="/brand/agora-emblem.png"
-                  alt={emblemAlt}
-                  className="w-full h-auto object-contain select-none"
-                  style={{
-                    filter: 'drop-shadow(0 22px 48px rgba(84,135,255,0.22)) drop-shadow(0 10px 30px rgba(201,155,66,0.28)) drop-shadow(0 2px 6px rgba(5,13,28,0.6))',
-                  }}
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-display font-bold" style={{ color: 'var(--text-primary)' }}>
+                    {institution.title}
+                  </div>
+                  <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    {institution.subtitle}
+                  </div>
+                </div>
+                <span
+                  className="shrink-0 whitespace-nowrap text-[11px] font-mono-num px-2.5 py-1 rounded-full border"
+                  style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)', borderColor: 'var(--border-strong)' }}
+                >
+                  {institution.badge}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* ── AJUDAR metallic emblem light stage (identity preserved) ── */
+          <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col items-center">
+            <div className="relative w-60 sm:w-72 lg:w-full max-w-[420px] aspect-square flex items-center justify-center">
+              <div
+                ref={glowRef}
+                aria-hidden="true"
+                className="agora-reveal-fade absolute inset-0 will-change-transform"
+                style={{ animationDelay: '200ms' }}
+              >
+                <div
+                  className="agora-hero-glow-orb absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[86%] aspect-square rounded-full blur-3xl"
+                  style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.30) 0%, transparent 62%)' }}
                 />
-              ) : (
+                <div
+                  className="agora-hero-glow-orb absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[64%] aspect-square rounded-full blur-2xl"
+                  style={{ background: 'radial-gradient(circle, rgba(110,231,183,0.34) 0%, transparent 60%)', animationDelay: '1.2s' }}
+                />
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="absolute w-[92%] aspect-square rounded-full"
+                style={{
+                  background: 'conic-gradient(from 0deg, transparent 0%, rgba(16,185,129,0.28) 12%, transparent 24%, transparent 55%, rgba(110,231,183,0.34) 66%, transparent 78%)',
+                  mask: 'radial-gradient(circle, transparent 71%, #000 72.5%, #000 76%, transparent 77.5%)',
+                  WebkitMask: 'radial-gradient(circle, transparent 71%, #000 72.5%, #000 76%, transparent 77.5%)',
+                  animation: 'agora-hero-glow-pulse 9s ease-in-out infinite',
+                }}
+              />
+
+              <div
+                ref={emblemRef}
+                className="agora-reveal-emblem relative w-[78%] will-change-transform"
+                style={{ animationDelay: '120ms' }}
+              >
                 <div
                   className="w-full aspect-square rounded-[28px] flex items-center justify-center text-7xl font-black shadow-2xl"
                   style={{ background: 'linear-gradient(135deg, #0F4C5C 0%, #10B981 100%)', color: '#fff' }}
                 >
                   ♥
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Floating institution glass card */}
-          <div
-            className="agora-reveal mt-3 w-full max-w-[380px] rounded-2xl border px-5 py-4 backdrop-blur-md"
-            style={{
-              animationDelay: '760ms',
-              background: isAgora ? 'rgba(10,15,28,0.66)' : 'rgba(255,255,255,0.72)',
-              borderColor: 'var(--border-strong)',
-            }}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-display font-bold" style={{ color: 'var(--text-primary)' }}>
-                  {institution.title}
-                </div>
-                <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  {institution.subtitle}
-                </div>
               </div>
-              <span
-                className="shrink-0 whitespace-nowrap text-[11px] font-mono-num px-2.5 py-1 rounded-full border"
-                style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)', borderColor: 'var(--border-strong)' }}
-              >
-                {institution.badge}
-              </span>
+            </div>
+
+            <div
+              className="agora-reveal mt-3 w-full max-w-[380px] rounded-2xl border px-5 py-4 backdrop-blur-md"
+              style={{
+                animationDelay: '760ms',
+                background: 'rgba(255,255,255,0.72)',
+                borderColor: 'var(--border-strong)',
+              }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-display font-bold" style={{ color: 'var(--text-primary)' }}>
+                    {institution.title}
+                  </div>
+                  <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    {institution.subtitle}
+                  </div>
+                </div>
+                <span
+                  className="shrink-0 whitespace-nowrap text-[11px] font-mono-num px-2.5 py-1 rounded-full border"
+                  style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)', borderColor: 'var(--border-strong)' }}
+                >
+                  {institution.badge}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ── Live metrics bar ── */}
@@ -278,7 +374,7 @@ export function CinematicHero({
           className="agora-reveal grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-3xl border p-5 backdrop-blur-md"
           style={{
             animationDelay: '820ms',
-            background: isAgora ? 'rgba(17,29,48,0.6)' : 'rgba(255,255,255,0.7)',
+            background: isAgora ? 'rgba(17,29,48,0.72)' : 'rgba(255,255,255,0.7)',
             borderColor: 'var(--border-subtle)',
           }}
         >
