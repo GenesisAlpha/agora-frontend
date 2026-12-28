@@ -26,7 +26,7 @@ import { CategoryBento, type BentoCategory } from '@/components/home/CategoryBen
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { AGORA_CATEGORY_IMAGE, mergeDemoCampaigns , sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
+import { AGORA_CATEGORY_IMAGE, sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,21 +41,20 @@ export default async function HomePage({
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
   const [campaignsData, orgsData, communitiesData] = await Promise.all([
-    apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?brand=${brandSlug}&limit=12`, { brand: brandSlug }),
+    apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?brand=${brandSlug}&limit=50`, { brand: brandSlug }),
     apiFetchServer<{ items: any[] }>(`/api/v1/organizations`, { brand: brandSlug }),
     apiFetchServer<{ items: any[] }>(`/api/v1/communities`, { brand: brandSlug }),
   ]);
 
-  const backendCampaigns = campaignsData?.items || [];
-  // Local demo fixtures enrich the AGORA experience only; AJUDAR keeps its own data.
-  const allCampaigns = sanitizeCampaignList(brandSlug === 'agora' ? mergeDemoCampaigns(backendCampaigns) : backendCampaigns);
+  const backendCampaigns = sanitizeCampaignList(campaignsData?.items || []);
+  const allCampaigns = backendCampaigns;
   const orgs = sanitizeCampaignList(orgsData?.items || []).slice(0, 4);
   const communities = sanitizeCampaignList(communitiesData?.items || []).slice(0, 4);
 
-  // Financial metrics come EXCLUSIVELY from backend sandbox data — simulated
-  // demo amounts never mix with the ledger (AGORA-CREATIVE-002 requirement).
-  const totalConfirmedMinor = backendCampaigns.reduce((acc, c) => acc + Number(c.confirmed_amount_minor || 0), 0);
-  const totalSupporters = backendCampaigns.reduce((acc, c) => acc + Number(c.confirmed_count || 0), 0);
+  // Operational metrics come strictly from confirmed non-illustrative campaigns.
+  const operationalCampaigns = allCampaigns.filter((c) => !c.is_demo && !c.is_illustrative);
+  const totalConfirmedMinor = operationalCampaigns.reduce((acc, c) => acc + Number(c.confirmed_amount_minor || 0), 0);
+  const totalSupporters = operationalCampaigns.reduce((acc, c) => acc + Number(c.confirmed_count || 0), 0);
 
   const featuredCampaigns = allCampaigns.filter((c) => c.is_featured).slice(0, 3);
   const spotlight = featuredCampaigns[0];
@@ -139,7 +138,7 @@ export default async function HomePage({
       n: '03',
       icon: HandCoins,
       title: 'Receber contribuições',
-      desc: 'Cada apoio é confirmado por webhook assinado PagarPiX antes de somar ao progresso. Nada conta sem verificação.',
+      desc: 'Pagamento seguro via PIX com confirmação automática da contribuição antes de somar ao progresso.',
     },
     {
       n: '04',
@@ -181,8 +180,8 @@ export default async function HomePage({
         ]}
         institution={{
           title: brandSlug === 'agora' ? 'Transparência Verificável' : 'Solidariedade Transparente',
-          subtitle: 'Integração PagarPiX · Webhooks HMAC-SHA256',
-          badge: 'PagarPiX v1',
+          subtitle: 'Pagamento seguro via PIX · Taxa 6,9% · Liquidação D+1',
+          badge: 'PIX Seguro',
         }}
       />
 
@@ -455,17 +454,17 @@ export default async function HomePage({
             <div className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--particle-blue)' }}>
               Transparência & Confiança
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold">Arquitetura auditável por desenho</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold">Prestação de contas clara em cada etapa</h2>
             <p className="text-sm max-w-2xl" style={{ color: 'var(--text-muted)' }}>
-              Infraestrutura AtlasCore e integração PagarPiX com confirmação por webhook assinado — transparência auditável em cada contribuição.
+              Infraestrutura AtlasCore com pagamentos seguros via PIX processados pela PagarPiX — confirmação automática, taxa transparente de 6,9% e liquidação D+1.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
             {[
-              { icon: QrCode, title: 'Webhooks Assinados', desc: 'HMAC-SHA256 com proteção anti-replay e idempotência. Nunca confirma por redirect.' },
-              { icon: Lock, title: 'Privacidade Estrita', desc: 'Campanhas privadas nunca surgem em pesquisa pública, sitemap ou feeds.' },
-              { icon: CheckCircle2, title: 'Auditoria de Edições', desc: 'Alterações materiais após a 1.ª contribuição exigem revisão de moderação.' },
-              { icon: Layers, title: 'Isolamento Multi-Tenant', desc: 'Permissões institucionais separadas das operações financeiras AtlasCore.' },
+              { icon: QrCode, title: 'Confirmação Automática via PIX', desc: 'Cada contribuição só soma ao progresso após confirmação automática do pagamento.' },
+              { icon: Lock, title: 'Privacidade Estrita', desc: 'Campanhas privadas nunca surgem em pesquisa pública ou motores de busca.' },
+              { icon: CheckCircle2, title: 'Auditoria de Edições', desc: 'Alterações materiais após a 1.ª contribuição passam por revisão editorial e registo.' },
+              { icon: Layers, title: 'Gestão Institucional', desc: 'Equipas, convites e permissões organizadas por comunidade ou instituição.' },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -478,7 +477,7 @@ export default async function HomePage({
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {['PAGARPIX v1', 'WITHDRAWALS=false', 'WEBHOOKS HMAC-SHA256', 'PWA INSTALÁVEL'].map((chip) => (
+            {['PAGAMENTO SEGURO VIA PIX', 'TAXA 6,9% · D+1', 'CONFIRMAÇÃO AUTOMÁTICA', 'APP INSTALÁVEL'].map((chip) => (
               <span
                 key={chip}
                 className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg agora-elevated"
@@ -520,7 +519,7 @@ export default async function HomePage({
               diagnósticos e gera o seu kit de divulgação completo para revisão humana.
             </p>
             <p className="text-[11px] font-mono-num text-slate-400">
-              Contribuições confirmadas apenas via webhook assinado — nada é confirmado por promessa ou redirect.
+              Pagamento seguro via PIX com confirmação automática · Taxa operacional de 6,9% · Liquidação D+1.
             </p>
           </div>
           <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3 relative">

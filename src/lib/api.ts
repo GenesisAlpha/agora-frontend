@@ -28,8 +28,11 @@ export interface CampaignSummary {
   confirmed_amount_minor: number;
   confirmed_count: number;
   cover_image_url?: string | null;
+  gallery_images?: { src: string; alt?: string }[] | string[] | null;
+  ends_at?: string | null;
   is_featured: boolean;
   is_demo: boolean;
+  is_illustrative?: boolean;
   organization_id: string;
   organization_slug: string;
   organization_name: string;

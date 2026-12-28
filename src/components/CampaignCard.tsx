@@ -74,10 +74,19 @@ export function CampaignCard({
           </span>
         </div>
 
-        {/* Organizer */}
-        <div className="absolute bottom-3 right-3 z-10 hidden sm:flex items-center gap-1 text-[11px] text-white/90">
-          <BadgeCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span className="max-w-[140px] truncate font-medium">{campaign.organization_name}</span>
+        {/* Organizer & illustrative indicator */}
+        <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between gap-2 text-[11px] text-white/90">
+          {(campaign.is_demo || campaign.is_illustrative) ? (
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/55 text-white/85 backdrop-blur-md">
+              Apresentação
+            </span>
+          ) : (
+            <span />
+          )}
+          <div className="hidden sm:flex items-center gap-1">
+            <BadgeCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="max-w-[140px] truncate font-medium">{campaign.organization_name}</span>
+          </div>
         </div>
       </div>
 

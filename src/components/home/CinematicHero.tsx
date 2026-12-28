@@ -250,7 +250,7 @@ export function CinematicHero({
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10B981' }} />
-              Webhooks PagarPiX v1
+              Pagamento seguro via PIX
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--particle-blue)' }} />
@@ -327,14 +327,21 @@ export function CinematicHero({
 
               <div
                 ref={emblemRef}
-                className="agora-reveal-emblem relative w-[78%] will-change-transform"
+                className="agora-reveal-emblem relative w-[86%] will-change-transform"
                 style={{ animationDelay: '120ms' }}
               >
                 <div
-                  className="w-full aspect-square rounded-[28px] flex items-center justify-center text-7xl font-black shadow-2xl"
-                  style={{ background: 'linear-gradient(135deg, #0F4C5C 0%, #10B981 100%)', color: '#fff' }}
+                  className="w-full rounded-[28px] p-5 flex items-center justify-center shadow-2xl border"
+                  style={{
+                    background: 'linear-gradient(135deg, #071E24 0%, #0F4C5C 60%, #10B981 100%)',
+                    borderColor: 'rgba(110,231,183,0.35)',
+                  }}
                 >
-                  ♥
+                  <img
+                    src="/brand/ajudar-logo-horizontal.png"
+                    alt="AJUDAR CHARITY"
+                    className="w-full h-auto object-contain select-none"
+                  />
                 </div>
               </div>
             </div>

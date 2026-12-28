@@ -1,53 +1,167 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, Copy, QrCode, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Info,
+  Printer,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { BorderGlow } from '@/components/bits/BorderGlow';
 import { apiFetchClient } from '@/lib/api';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
-const PRESET_MINOR = [2500, 5000, 10000, 25000];
+const PRESET_MINOR = [1500, 2500, 5000, 10000, 25000];
+const MIN_AMOUNT_MINOR = 1000; // R$ 10,00
+const FEE_RATE = 0.069; // 6.9%
+
+function formatCpfCnpj(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 14);
+  if (digits.length <= 11) {
+    return digits
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  return digits
+    .replace(/(\d{2})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1/$2')
+    .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+}
 
 export function CheckoutFlowClient({
   campaign,
   brandSlug,
   isPreviewHost,
   privateToken,
+  initialAmountMinor,
 }: {
   campaign: any;
   brandSlug: BrandSlug;
   isPreviewHost: boolean;
   privateToken?: string;
+  initialAmountMinor?: number;
 }) {
-  const [amountMinor, setAmountMinor] = useState(5000);
-  const [customReais, setCustomReais] = useState('50');
+  const defaultMinor = initialAmountMinor && initialAmountMinor >= MIN_AMOUNT_MINOR ? initialAmountMinor : 5000;
+  const [amountMinor, setAmountMinor] = useState(defaultMinor);
+  const [customReais, setCustomReais] = useState(String(defaultMinor / 100));
   const [contributorName, setContributorName] = useState('');
   const [contributorEmail, setContributorEmail] = useState('');
+  const [payerDocument, setPayerDocument] = useState('');
   const [message, setMessage] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [step, setStep] = useState<'form' | 'checkout' | 'confirmed'>('form');
   const [loading, setLoading] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const [error, setError] = useState('');
   const [contribution, setContribution] = useState<any>(null);
   const [copied, setCopied] = useState(false);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+
+  const isIllustrative = Boolean(campaign.is_demo || campaign.is_illustrative);
 
   const withBrand = (href: string) =>
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
+  const parsedMinor = useMemo(() => {
+    const val = Math.round(Number(customReais.replace(',', '.')) * 100);
+    return Number.isFinite(val) ? val : 0;
+  }, [customReais]);
+
+  const estimatedFeeMinor = Math.round(Math.max(0, parsedMinor) * FEE_RATE);
+  const estimatedNetMinor = Math.max(0, parsedMinor - estimatedFeeMinor);
+
   function selectPreset(minor: number) {
     setAmountMinor(minor);
     setCustomReais(String(minor / 100));
+    setError('');
+  }
+
+  // Live expiration countdown during checkout step
+  useEffect(() => {
+    if (step !== 'checkout' || !contribution?.expiresAt) {
+      setRemainingSeconds(null);
+      return;
+    }
+    const updateTimer = () => {
+      const diff = Math.floor((new Date(contribution.expiresAt).getTime() - Date.now()) / 1000);
+      setRemainingSeconds(Math.max(0, diff));
+    };
+    updateTimer();
+    const id = window.setInterval(updateTimer, 1000);
+    return () => window.clearInterval(id);
+  }, [step, contribution?.expiresAt]);
+
+  // Automatic payment confirmation polling every 4s
+  useEffect(() => {
+    if (step !== 'checkout' || !contribution?.id) return;
+    let active = true;
+    const poll = async () => {
+      const res = await apiFetchClient<any>(`/api/v1/contributions/${contribution.id}`, {}, brandSlug);
+      if (!active || !res.ok || !res.data?.contribution) return;
+      const latest = res.data.contribution;
+      setContribution(latest);
+      if (latest.status === 'confirmed' || latest.status === 'paid') {
+        setStep('confirmed');
+      }
+    };
+    const id = window.setInterval(poll, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [step, contribution?.id, brandSlug]);
+
+  async function handleManualRefresh() {
+    if (!contribution?.id) return;
+    setCheckingStatus(true);
+    try {
+      const res = await apiFetchClient<any>(`/api/v1/contributions/${contribution.id}`, {}, brandSlug);
+      if (res.ok && res.data?.contribution) {
+        setContribution(res.data.contribution);
+        if (res.data.contribution.status === 'confirmed' || res.data.contribution.status === 'paid') {
+          setStep('confirmed');
+        }
+      }
+    } finally {
+      setCheckingStatus(false);
+    }
   }
 
   async function handleCreateCharge(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+
+    const finalMinor = parsedMinor >= MIN_AMOUNT_MINOR ? parsedMinor : 0;
+    if (finalMinor < MIN_AMOUNT_MINOR) {
+      setError('O valor mínimo de contribuição via PIX é R$ 10,00.');
+      return;
+    }
+
+    const cleanDoc = payerDocument.replace(/\D/g, '');
+    if (cleanDoc.length > 0 && cleanDoc.length !== 11 && cleanDoc.length !== 14) {
+      setError('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.');
+      return;
+    }
+
+    if (!acceptedTerms) {
+      setError('Por favor, aceite os termos de contribuição e a política de privacidade para continuar.');
+      return;
+    }
+
     setLoading(true);
     try {
-      const parsedMinor = Math.round(Number(customReais.replace(',', '.')) * 100);
-      const finalMinor = Number.isFinite(parsedMinor) && parsedMinor >= 100 ? parsedMinor : amountMinor;
       const idempotencyKey = `web-${campaign.id.slice(0, 8)}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       const res = await apiFetchClient<any>(
@@ -60,6 +174,7 @@ export function CheckoutFlowClient({
             amountMinor: finalMinor,
             contributorName: contributorName.trim() || 'Apoiador',
             contributorEmail: contributorEmail.trim() || undefined,
+            payerDocument: cleanDoc || undefined,
             isAnonymousPublic: isAnonymous,
             message: message.trim(),
             idempotencyKey,
@@ -70,34 +185,16 @@ export function CheckoutFlowClient({
       );
 
       if (!res.ok) {
-        setError(res.data?.error || 'Não foi possível criar a cobrança PagarPiX.');
+        setError(
+          res.data?.message ||
+            (res.data?.error === 'payer_document_required'
+              ? 'Informe o seu CPF ou CNPJ para gerar a cobrança PIX.'
+              : 'Não foi possível gerar o código PIX neste momento. Tente novamente.')
+        );
         return;
       }
       setContribution(res.data.contribution);
       setStep('checkout');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleSimulateSignedWebhook() {
-    if (!contribution?.id) return;
-    setError('');
-    setLoading(true);
-    try {
-      const res = await apiFetchClient<any>(
-        `/api/v1/contributions/${contribution.id}/sandbox-confirm`,
-        { method: 'POST' },
-        brandSlug
-      );
-      if (!res.ok) {
-        setError(res.data?.error || 'Falha ao processar confirmação via webhook assinado.');
-        return;
-      }
-      setContribution(res.data.contribution);
-      if (res.data.contribution?.status === 'confirmed') {
-        setStep('confirmed');
-      }
     } finally {
       setLoading(false);
     }
@@ -109,6 +206,14 @@ export function CheckoutFlowClient({
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
+  const formatCountdown = (sec: number) => {
+    const mins = Math.floor(sec / 60);
+    const rem = sec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  };
+
+  const isExpired = remainingSeconds !== null && remainingSeconds <= 0;
 
   return (
     <div className="space-y-6">
@@ -122,18 +227,42 @@ export function CheckoutFlowClient({
 
       <div className="rounded-3xl p-6 sm:p-8 agora-surface shadow-xl space-y-6">
         <div className="space-y-1 border-b pb-5" style={{ borderColor: 'var(--border-subtle)' }}>
-          <span className="text-[11px] font-mono-num uppercase px-2.5 py-1 rounded-full" style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)' }}>
-            Checkout PagarPiX
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="text-[11px] font-mono-num uppercase px-2.5 py-1 rounded-full"
+              style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)' }}
+            >
+              Pagamento seguro via PIX
+            </span>
+            {isIllustrative && (
+              <span className="text-[11px] px-2.5 py-1 rounded-full agora-elevated" style={{ color: 'var(--text-muted)' }}>
+                Campanha ilustrativa de apresentação
+              </span>
+            )}
+          </div>
           <h1 className="text-2xl font-extrabold pt-2">{campaign.title}</h1>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            Organização: <strong>{campaign.organization_name}</strong> · Beneficiário: <strong>{campaign.beneficiary_name}</strong>
+            Organização: <strong>{campaign.organization_name}</strong> · Beneficiário:{' '}
+            <strong>{campaign.beneficiary_name}</strong>
           </p>
         </div>
 
+        {isIllustrative && (
+          <div className="p-3.5 rounded-xl border text-xs flex items-start gap-2.5" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
+            <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
+            <span>
+              Esta campanha integra o catálogo ilustrativo de apresentação. Valores ilustrativos nunca entram em saldos de levantamento.
+            </span>
+          </div>
+        )}
+
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium">
-            {error}
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -141,17 +270,17 @@ export function CheckoutFlowClient({
           <form onSubmit={handleCreateCharge} className="space-y-5">
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                Valor da Contribuição (BRL)
+                Valor da Contribuição (mínimo R$ 10,00)
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {PRESET_MINOR.map((minor) => (
                   <button
                     type="button"
                     key={minor}
                     onClick={() => selectPreset(minor)}
-                    className="py-2.5 rounded-xl font-mono-num font-bold text-sm cursor-pointer transition-colors"
+                    className="py-2.5 rounded-xl font-mono-num font-bold text-xs sm:text-sm cursor-pointer transition-colors"
                     style={
-                      Number(customReais) * 100 === minor
+                      parsedMinor === minor
                         ? { background: 'var(--accent)', color: 'var(--accent-ink)' }
                         : { background: 'var(--bg-elevated)', color: 'var(--text-primary)' }
                     }
@@ -160,17 +289,42 @@ export function CheckoutFlowClient({
                   </button>
                 ))}
               </div>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
-                max="500000"
-                value={customReais}
-                onChange={(e) => setCustomReais(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl agora-elevated font-mono-num text-base font-bold outline-none"
-                placeholder="Outro valor em R$"
-                required
-              />
+              <div className="relative">
+                <span
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-mono-num font-bold"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  R$
+                </span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="10"
+                  max="500000"
+                  value={customReais}
+                  onChange={(e) => {
+                    setCustomReais(e.target.value);
+                    const v = Math.round(Number(e.target.value) * 100);
+                    if (Number.isFinite(v)) setAmountMinor(v);
+                  }}
+                  className="w-full pl-11 pr-4 py-3 rounded-xl agora-elevated font-mono-num text-base font-bold outline-none agora-focus"
+                  placeholder="10,00 ou mais"
+                  required
+                />
+              </div>
+              {parsedMinor >= MIN_AMOUNT_MINOR && (
+                <div className="p-3 rounded-xl agora-elevated text-[11px] flex flex-wrap justify-between gap-2" style={{ color: 'var(--text-muted)' }}>
+                  <span>
+                    Taxa operacional (6,9%): <strong className="font-mono-num">{formatMinorBRL(estimatedFeeMinor)}</strong>
+                  </span>
+                  <span>
+                    Valor líquido à campanha (D+1):{' '}
+                    <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
+                      {formatMinorBRL(estimatedNetMinor)}
+                    </strong>
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -181,19 +335,33 @@ export function CheckoutFlowClient({
                   value={contributorName}
                   onChange={(e) => setContributorName(e.target.value)}
                   placeholder="Ex.: Sofia Ferreira"
-                  className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none agora-focus"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Email (opcional, para recibo)</label>
+                <label className="text-xs font-semibold">Email (para recibo)</label>
                 <input
                   type="email"
                   value={contributorEmail}
                   onChange={(e) => setContributorEmail(e.target.value)}
                   placeholder="voce@exemplo.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none agora-focus"
                 />
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold">
+                CPF ou CNPJ <span style={{ color: 'var(--text-muted)' }}>(quando exigido para emissão do PIX)</span>
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={payerDocument}
+                onChange={(e) => setPayerDocument(formatCpfCnpj(e.target.value))}
+                placeholder="000.000.000-00 ou 00.000.000/0001-00"
+                className="w-full px-3.5 py-2.5 rounded-xl agora-elevated font-mono-num text-sm outline-none agora-focus"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -203,19 +371,35 @@ export function CheckoutFlowClient({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Deixe uma palavra de incentivo à iniciativa..."
-                className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl agora-elevated text-sm outline-none agora-focus"
               />
             </div>
 
-            <label className="flex items-center gap-2.5 text-xs cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
-              <input
-                type="checkbox"
-                checked={isAnonymous}
-                onChange={(e) => setIsAnonymous(e.target.checked)}
-                className="w-4 h-4 rounded"
-              />
-              Ocultar meu nome na lista pública de apoiadores (exibir como “Apoiador Anónimo”)
-            </label>
+            <div className="space-y-2.5">
+              <label className="flex items-start gap-2.5 text-xs cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="w-4 h-4 mt-0.5 rounded"
+                />
+                <span>Ocultar o meu nome na lista pública de apoiadores (exibir como “Apoiador Anónimo”)</span>
+              </label>
+
+              <label className="flex items-start gap-2.5 text-xs cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  required
+                  className="w-4 h-4 mt-0.5 rounded"
+                />
+                <span>
+                  Li e aceito os termos de contribuição, a política de privacidade e a taxa operacional de 6,9% com
+                  liquidação D+1.
+                </span>
+              </label>
+            </div>
 
             <BorderGlow className="w-full" radiusClass="rounded-2xl">
               <button
@@ -223,7 +407,9 @@ export function CheckoutFlowClient({
                 disabled={loading}
                 className="w-full agora-btn-primary py-4 rounded-[14px] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
               >
-                {loading ? 'A gerar cobrança PagarPiX...' : 'Gerar Cobrança Pix'}
+                {loading
+                  ? 'A gerar código PIX...'
+                  : `Gerar PIX de ${formatMinorBRL(parsedMinor >= MIN_AMOUNT_MINOR ? parsedMinor : amountMinor)}`}
               </button>
             </BorderGlow>
           </form>
@@ -233,10 +419,18 @@ export function CheckoutFlowClient({
           <div className="space-y-6">
             <div className="p-4 rounded-2xl agora-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Estado da Contribuição</div>
-                <div className="font-bold text-sm uppercase text-amber-400">
-                  {contribution.status} · Aguardando Webhook Assinado PagarPiX
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Estado do pagamento
                 </div>
+                <div className="font-bold text-sm text-amber-400 flex items-center gap-1.5 mt-0.5">
+                  <Clock className="w-4 h-4" />
+                  {isExpired ? 'Código PIX expirado' : 'Aguardando pagamento PIX · Confirmação automática'}
+                </div>
+                {remainingSeconds !== null && !isExpired && (
+                  <div className="text-[11px] font-mono-num mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    Expira em {formatCountdown(remainingSeconds)}
+                  </div>
+                )}
               </div>
               <div className="sm:text-right font-mono-num">
                 <div className="text-lg font-extrabold">{formatMinorBRL(contribution.amountMinor)}</div>
@@ -247,56 +441,70 @@ export function CheckoutFlowClient({
             </div>
 
             <div className="flex flex-col items-center gap-4 p-6 rounded-2xl agora-elevated text-center">
-              {contribution.pixQrImageUrl && (
+              {contribution.pixQrImageUrl ? (
                 <img
                   src={contribution.pixQrImageUrl}
-                  alt="QR Code Pix PagarPiX"
-                  className="w-48 h-52 rounded-xl shadow-md bg-white p-1"
+                  alt="QR Code PIX"
+                  className="w-52 h-52 rounded-xl shadow-md bg-white p-2 object-contain"
                 />
+              ) : (
+                <div className="w-44 h-44 rounded-xl bg-white/10 flex items-center justify-center">
+                  <QrCode className="w-14 h-14 opacity-60" />
+                </div>
               )}
+
               <div className="w-full space-y-2 text-left">
-                <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-                  <QrCode className="w-3.5 h-3.5" /> Pix Copia-e-Cola
+                <label
+                  className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <QrCode className="w-3.5 h-3.5" /> PIX Copia e Cola
                 </label>
                 <div className="flex gap-2">
                   <input
                     readOnly
                     value={contribution.pixEmvCopyPaste || ''}
-                    className="flex-1 px-3 py-2 rounded-xl agora-surface font-mono-num text-xs outline-none"
+                    className="flex-1 px-3 py-2.5 rounded-xl agora-surface font-mono-num text-xs outline-none"
                   />
                   <button
                     type="button"
                     onClick={copyEmv}
-                    className="px-3.5 py-2 rounded-xl agora-surface text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl agora-btn-primary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
               </div>
 
-              <div className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                Ref: {contribution.externalId} · Integração: {contribution.providerIntegrationMode}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={checkingStatus}
+                  onClick={handleManualRefresh}
+                  className="px-4 py-2 rounded-xl agora-surface text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`} />
+                  {checkingStatus ? 'A verificar...' : 'Já paguei · Verificar confirmação'}
+                </button>
+                {isExpired && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep('form');
+                      setContribution(null);
+                    }}
+                    className="px-4 py-2 rounded-xl agora-btn-primary text-xs font-bold cursor-pointer"
+                  >
+                    Gerar novo código PIX
+                  </button>
+                )}
               </div>
-            </div>
 
-            <div className="p-4 rounded-2xl border space-y-3" style={{ borderColor: 'var(--accent)', background: 'var(--badge-bg)' }}>
-              <div className="text-xs font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" /> Confirmação via Webhook Assinado HMAC-SHA256
-              </div>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Para validar o fluxo completo sem dinheiro real, clique abaixo para disparar um evento{' '}
-                <code>charge.paid</code> assinado criptograficamente para <code>POST /api/v1/webhooks/pagarpix</code>.
-                A plataforma nunca confirma uma contribuição apenas por redirect do navegador.
+              <p className="text-[11px] flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                Assim que o pagamento PIX for concluído no seu banco, esta página será atualizada automaticamente.
               </p>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleSimulateSignedWebhook}
-                className="w-full agora-btn-primary py-3.5 rounded-xl font-extrabold text-sm cursor-pointer disabled:opacity-60"
-              >
-                {loading ? 'A verificar assinatura HMAC & reconciliar...' : 'Confirmar Pagamento (Webhook Assinado)'}
-              </button>
             </div>
           </div>
         )}
@@ -309,28 +517,63 @@ export function CheckoutFlowClient({
             <div className="space-y-2">
               <h2 className="text-2xl font-extrabold">Contribuição Confirmada!</h2>
               <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                Webhook <code>charge.paid</code> validado via HMAC-SHA256 e progresso da campanha atualizado.
+                O seu pagamento via PIX foi confirmado automaticamente e o progresso da campanha já foi atualizado.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl agora-elevated text-left text-xs space-y-2 font-mono-num max-w-md mx-auto">
-              <div className="flex justify-between"><span>ID Contribuição:</span><span>{contribution.id.slice(0, 12)}…</span></div>
-              <div className="flex justify-between"><span>Referência Externa:</span><span>{contribution.externalId}</span></div>
-              <div className="flex justify-between"><span>Montante Bruto:</span><strong>{formatMinorBRL(contribution.amountMinor)}</strong></div>
-              <div className="flex justify-between"><span>Taxa:</span><span>{formatMinorBRL(contribution.feeMinor)}</span></div>
-              <div className="flex justify-between"><span>Montante Líquido:</span><strong>{formatMinorBRL(contribution.netMinor)}</strong></div>
-              <div className="flex justify-between"><span>Modo:</span><span className="text-amber-400">CONFIRMADO VIA WEBHOOK</span></div>
+            <div className="p-5 rounded-2xl agora-elevated text-left text-xs space-y-2.5 font-mono-num max-w-md mx-auto">
+              <div className="text-[11px] uppercase tracking-wider font-bold pb-2 border-b" style={{ borderColor: 'var(--border-subtle)', color: 'var(--accent)' }}>
+                Comprovativo de Contribuição
+              </div>
+              <div className="flex justify-between">
+                <span>Recibo:</span>
+                <span>{contribution.id.slice(0, 12).toUpperCase()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Campanha:</span>
+                <span className="truncate max-w-[200px] text-right">{campaign.title}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Data:</span>
+                <span>{new Date(contribution.confirmedAt || contribution.createdAt || Date.now()).toLocaleString('pt-BR')}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Valor Bruto:</span>
+                <strong>{formatMinorBRL(contribution.amountMinor)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Taxa operacional (6,9%):</span>
+                <span>{formatMinorBRL(contribution.feeMinor)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Valor Líquido (D+1):</span>
+                <strong>{formatMinorBRL(contribution.netMinor)}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Estado:</span>
+                <span className="text-emerald-400 font-bold">CONFIRMADO VIA PIX</span>
+              </div>
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-5 py-3 rounded-xl text-xs font-bold agora-surface inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" /> Imprimir recibo
+              </button>
               <Link
                 href={withBrand(`/campanhas/${campaign.slug}${privateToken ? `?token=${privateToken}` : ''}`)}
                 className="agora-btn-primary px-6 py-3 rounded-xl text-sm font-bold"
               >
-                Ver progresso atualizado na campanha
+                Acompanhar a campanha
               </Link>
-              <Link href={withBrand('/painel/contribuinte')} className="px-6 py-3 rounded-xl text-sm font-semibold agora-elevated">
-                Ir para Área do Contribuinte
+              <Link
+                href={withBrand('/painel/contribuinte')}
+                className="px-6 py-3 rounded-xl text-sm font-semibold agora-elevated"
+              >
+                Histórico de contribuições
               </Link>
             </div>
           </div>

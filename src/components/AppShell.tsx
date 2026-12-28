@@ -81,7 +81,7 @@ export function AppShell({
       className="min-h-screen flex flex-col overflow-x-hidden"
       style={{ background: 'var(--bg-page)', color: 'var(--text-primary)' }}
     >
-      {/* Sandbox & Financial Gate Notice Bar */}
+      {/* Top Institutional Notice Bar */}
       <div
         className="text-[11px] sm:text-xs py-1.5 px-4 text-center font-medium border-b"
         style={{
@@ -93,7 +93,7 @@ export function AppShell({
         <span className="inline-flex items-center gap-1.5 flex-wrap justify-center">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
-            <strong>AGORA CHARITY</strong> · Contribuições confirmadas via webhook assinado PagarPiX
+            <strong>{brand.shortName} CHARITY</strong> · Pagamento seguro via PIX com confirmação automática
           </span>
         </span>
       </div>
@@ -122,18 +122,11 @@ export function AppShell({
               />
             ) : (
               <div className="flex items-center gap-2.5">
-                <span
-                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-base shadow-sm"
-                  style={{ background: '#0F4C5C', color: '#FFFFFF' }}
-                >
-                  ♥
-                </span>
-                <div>
-                  <div className="font-display font-bold tracking-tight text-base leading-none">{brand.name}</div>
-                  <div className="text-[10px] tracking-widest uppercase mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                    AtlasCore Ecosystem
-                  </div>
-                </div>
+                <img
+                  src="/brand/ajudar-logo-horizontal.png"
+                  alt="AJUDAR CHARITY"
+                  className="h-9 sm:h-10 w-auto object-contain select-none rounded-lg"
+                />
               </div>
             )}
           </Link>
@@ -334,7 +327,11 @@ export function AppShell({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-12 gap-8 text-sm">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <img src="/brand/agora-emblem.png" alt="Símbolo AGORA" className="w-10 h-10 object-contain" />
+              {brandSlug === 'agora' ? (
+                <img src="/brand/agora-emblem.png" alt="Símbolo AGORA" className="w-10 h-10 object-contain" />
+              ) : (
+                <img src="/brand/ajudar-logo-horizontal.png" alt="AJUDAR CHARITY" className="h-9 w-auto object-contain rounded-lg" />
+              )}
               <div>
                 <div className="font-display font-bold text-base">{brand.name}</div>
                 <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -343,14 +340,13 @@ export function AppShell({
               </div>
             </div>
             <p className="text-xs leading-relaxed max-w-md" style={{ color: 'var(--text-muted)' }}>
-              Infraestrutura multi-brand para comunidades, igrejas, associações, organizações e causas solidárias.
-              Integrada como cliente empresarial de referência PagarPiX, com confirmação de contribuições
-              via webhook assinado e prestação de contas pública.
+              Plataforma solidária e comunitária para igrejas, associações, famílias e projetos sociais.
+              Pagamentos seguros via PIX processados pela PagarPiX, com taxa transparente de 6,9%, liquidação D+1 e prestação de contas pública.
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">PAGARPIX v1</span>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">WEBHOOKS HMAC-SHA256</span>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">PWA INSTALLABLE</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">PIX SEGURO</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">TAXA 6,9% · D+1</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">APP INSTALÁVEL</span>
             </div>
           </div>
 
@@ -385,8 +381,8 @@ export function AppShell({
             <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
               <li><Link href="/?brand=agora" className="hover:underline">Agora.Charity (Institucional & Projetos)</Link></li>
               <li><Link href="/?brand=ajudar" className="hover:underline">Ajudar.Charity (Solidariedade & Causas)</Link></li>
-              <li><span style={{ color: 'var(--text-muted)' }}>PagarPiX Merchant API v1</span></li>
-              <li><span style={{ color: 'var(--text-muted)' }}>Atlas ID (Contrato Autorizado)</span></li>
+              <li><span style={{ color: 'var(--text-muted)' }}>Pagamentos via PagarPiX</span></li>
+              <li><span style={{ color: 'var(--text-muted)' }}>Identidade Atlas ID</span></li>
             </ul>
           </div>
         </div>
@@ -396,7 +392,7 @@ export function AppShell({
           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
         >
           <span>© 2026 AGORA Platform · Agora.Charity & Ajudar.Charity · AtlasCore</span>
-          <span>Transparência verificável · Webhooks HMAC-SHA256</span>
+          <span>Transparência verificável · Pagamentos via PagarPiX</span>
         </div>
       </footer>
     </div>

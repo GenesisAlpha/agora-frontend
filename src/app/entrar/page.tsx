@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { AuthClient } from '@/components/AuthClient';
 import { ParticleRays } from '@/components/bits/ParticleRays';
@@ -55,9 +56,11 @@ export default async function EntrarPage({
                   className="h-10 w-auto object-contain select-none"
                 />
               ) : (
-                <div className="font-display font-black text-xl" style={{ color: '#fff' }}>
-                  Ajudar<span style={{ color: '#6EE7B7' }}>.Charity</span>
-                </div>
+                <img
+                  src="/brand/ajudar-logo-horizontal.png"
+                  alt="AJUDAR CHARITY"
+                  className="h-10 w-auto object-contain select-none rounded-lg"
+                />
               )}
             </div>
 
@@ -71,7 +74,7 @@ export default async function EntrarPage({
                   : 'Campanhas de saúde, emergências, proteção animal e apoio familiar com acompanhamento público de cada contribuição confirmada.'}
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['Atlas ID', 'PagarPiX', 'PWA Instalável', 'Multi-Tenant'].map((chip) => (
+                {['Atlas ID', 'PIX Seguro', 'App Instalável', 'Acesso Seguro'].map((chip) => (
                   <span
                     key={chip}
                     className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg border"
@@ -98,7 +101,9 @@ export default async function EntrarPage({
 
           {/* ── Auth form ── */}
           <div className="lg:col-span-6">
-            <AuthClient brandSlug={brandSlug} isPreviewHost={isPreviewHost} />
+            <Suspense fallback={<div className="rounded-3xl p-8 agora-surface min-h-[420px]" />}>
+              <AuthClient brandSlug={brandSlug} isPreviewHost={isPreviewHost} />
+            </Suspense>
           </div>
         </div>
       </section>

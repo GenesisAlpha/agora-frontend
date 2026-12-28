@@ -21,7 +21,7 @@ import { MobileContributeBar } from '@/components/MobileContributeBar';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL, getCampaignVisualGradient } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { getDemoCampaignBySlug, mergeDemoCampaigns , sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
+import { sanitizeCampaignList, sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,20 +36,6 @@ export async function generateMetadata({
   const sp = await searchParams;
   const token = typeof sp.token === 'string' ? sp.token : '';
 
-  const demo = getDemoCampaignBySlug(slug);
-  if (demo) {
-    return {
-      title: demo.title,
-      description: demo.subtitle,
-      robots: { index: true, follow: true },
-      openGraph: {
-        title: demo.title,
-        description: demo.subtitle,
-        type: 'article',
-      },
-    };
-  }
-
   const data = await apiFetchServer<{ campaign: any }>(
     `/api/v1/campaigns/${slug}${token ? `?token=${encodeURIComponent(token)}` : ''}`
   );
@@ -61,11 +47,12 @@ export async function generateMetadata({
     };
   }
   const brand = BRAND_CONFIG[c.primary_brand === 'ajudar' ? 'ajudar' : 'agora'];
+  const cleanTitle = sanitizeCampaignTitle(c.title);
   return {
-    title: c.title,
+    title: cleanTitle,
     description: c.subtitle || c.whatsapp_summary,
     openGraph: {
-      title: c.title,
+      title: cleanTitle,
       description: c.subtitle || c.whatsapp_summary,
       siteName: brand.name,
       type: 'article',
@@ -85,27 +72,26 @@ export default async function CampaignDetailPage({
   const token = typeof sp.token === 'string' ? sp.token : '';
   const { brandSlug, isPreviewHost } = await getRequestBrand(searchParams);
 
-  const demo = getDemoCampaignBySlug(slug);
-  const isDemo = Boolean(demo);
-
   const [data, relatedData] = await Promise.all([
-    isDemo ? Promise.resolve(null) : apiFetchServer<{ campaign: any }>(
+    apiFetchServer<{ campaign: any }>(
       `/api/v1/campaigns/${slug}${token ? `?token=${encodeURIComponent(token)}` : ''}`,
       { brand: brandSlug }
     ),
-    apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?brand=${brandSlug}&limit=8`, { brand: brandSlug }),
+    apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?brand=${brandSlug}&limit=12`, { brand: brandSlug }),
   ]);
 
-  if (!isDemo && !data?.campaign) {
+  if (!data?.campaign) {
     notFound();
   }
 
-  const c = isDemo
-    ? { ...demo, recentContributions: [] }
-    : { ...data!.campaign, title: sanitizeCampaignTitle(data!.campaign.title), organization_name: sanitizeCampaignTitle(data!.campaign.organization_name) };
+  const c = {
+    ...data.campaign,
+    title: sanitizeCampaignTitle(data.campaign.title),
+    organization_name: sanitizeCampaignTitle(data.campaign.organization_name),
+  };
+  const isIllustrative = Boolean(c.is_demo || c.is_illustrative);
 
-  const backendRelated = relatedData?.items || [];
-  const relatedPool = (brandSlug === 'agora' ? mergeDemoCampaigns(backendRelated) : backendRelated).map((i) => ({ ...i, title: sanitizeCampaignTitle(i.title), organization_name: sanitizeCampaignTitle(i.organization_name) }));
+  const relatedPool = sanitizeCampaignList(relatedData?.items || []);
   const related = relatedPool.filter((item) => item.slug !== c.slug).slice(0, 3);
   const pct = calcProgressPercent(c.confirmed_amount_minor, c.goal_amount_minor);
   const brand = BRAND_CONFIG[brandSlug];
@@ -114,13 +100,16 @@ export default async function CampaignDetailPage({
   const makeContributeHref = (amountMinor?: number) => {
     const qs = new URLSearchParams();
     if (isPreviewHost) qs.set('brand', brandSlug);
-    if (!isDemo && token) qs.set('token', token);
+    if (token) qs.set('token', token);
     if (amountMinor) qs.set('amount', String(amountMinor));
     const q = qs.toString();
     return `/contribuir/${c.slug}${q ? `?${q}` : ''}`;
   };
 
-  const galleryImages = (c.gallery || []).map((g: { src: string; alt: string }) => ({ src: g.src, alt: g.alt }));
+  const rawGallery = Array.isArray(c.gallery) ? c.gallery : Array.isArray(c.gallery_images) ? c.gallery_images : [];
+  const galleryImages = rawGallery
+    .map((g: any) => (typeof g === 'string' ? { src: g, alt: c.title } : { src: g.src || g.url, alt: g.alt || c.title }))
+    .filter((g: any) => Boolean(g.src));
   const organizerHref = `/organizacoes/${c.organization_slug}${isPreviewHost ? `?brand=${brandSlug}` : ''}`;
 
   return (
@@ -182,7 +171,15 @@ export default async function CampaignDetailPage({
               </span>
               {c.visibility === 'private' && (
                 <span className="px-3 py-1 rounded-full font-bold bg-rose-500/30 text-rose-200">
-                  PRIVADA · NÃO INDEXADA
+                  PRIVADA · ACESSO RESTRITO
+                </span>
+              )}
+              {isIllustrative && (
+                <span
+                  className="px-3 py-1 rounded-full font-medium agora-surface"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Conteúdo ilustrativo de apresentação
                 </span>
               )}
             </div>
@@ -296,15 +293,20 @@ export default async function CampaignDetailPage({
                   <ShieldCheck className="w-5 h-5" style={{ color: 'var(--accent)' }} /> Transparência &amp; Prestação de Contas
                 </h2>
                 <span className="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full agora-elevated">
-                  Confirmados via webhook HMAC
+                  Confirmação automática via PIX
                 </span>
               </div>
-              {c.transparency_note && (
-                <p className="text-xs sm:text-sm leading-relaxed p-3.5 rounded-xl agora-elevated" style={{ color: 'var(--text-secondary)' }}>
-                  {c.transparency_note}
+              {isIllustrative && (
+                <p className="text-xs leading-relaxed p-3.5 rounded-xl border" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+                  Esta campanha integra o catálogo ilustrativo de apresentação da plataforma. Os valores apresentados servem apenas para demonstração e não correspondem a fundos disponíveis para levantamento.
                 </p>
               )}
-              {!isDemo && (c.recentContributions || []).length > 0 && (
+              {c.transparency_note && (
+                <p className="text-xs sm:text-sm leading-relaxed p-3.5 rounded-xl agora-elevated" style={{ color: 'var(--text-secondary)' }}>
+                  {sanitizeDisplayText(c.transparency_note)}
+                </p>
+              )}
+              {(c.recentContributions || []).length > 0 && (
                 <div className="space-y-2.5">
                   {(c.recentContributions || []).map((ct: any) => (
                     <div key={ct.id} className="p-3.5 rounded-xl agora-elevated flex items-center justify-between gap-4 text-xs">
@@ -386,7 +388,7 @@ export default async function CampaignDetailPage({
                   href={makeContributeHref()}
                   className="w-full agora-btn-primary agora-sheen py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2"
                 >
-                  <Heart className="w-4 h-4" /> Apoiar via PagarPiX
+                  <Heart className="w-4 h-4" /> Apoiar via PIX
                 </Link>
               </BorderGlow>
 
@@ -402,10 +404,10 @@ export default async function CampaignDetailPage({
               <div className="p-3.5 rounded-xl agora-elevated text-[11px] leading-relaxed space-y-1" style={{ color: 'var(--text-muted)' }}>
                 <div className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                   <ShieldAlert className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />{' '}
-                  Transparência &amp; Webhooks Assinados
+                  Pagamento seguro via PIX
                 </div>
                 <p>
-                  O progresso reflete exclusivamente contribuições confirmadas por webhook assinado PagarPiX.
+                  Contribuição mínima de R$ 10,00 com confirmação automática. Taxa operacional de 6,9% e liquidação D+1.
                 </p>
               </div>
             </div>

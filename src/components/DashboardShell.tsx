@@ -76,13 +76,17 @@ export function DashboardShell({
           <div className="rounded-3xl p-4 agora-surface space-y-5 shadow-xl">
             <div className="flex items-center gap-3 px-2 py-2 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
               <span
-                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
                 style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-strong)' }}
               >
-                <img src="/brand/agora-emblem.png" alt="AGORA" className="w-7 h-7 object-contain" />
+                <img
+                  src={brandSlug === 'agora' ? '/brand/agora-emblem.png' : '/brand/ajudar-logo-horizontal.png'}
+                  alt={brandSlug === 'agora' ? 'AGORA' : 'AJUDAR'}
+                  className="w-7 h-7 object-contain"
+                />
               </span>
               <div className="min-w-0">
-                <div className="font-display font-bold text-sm truncate">Área Autenticada</div>
+                <div className="font-display font-bold text-sm truncate">A sua área</div>
                 <div className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
                   {brandSlug === 'agora' ? 'Agora.Charity' : 'Ajudar.Charity'}
                 </div>
@@ -110,7 +114,7 @@ export function DashboardShell({
               className="mx-1 p-2.5 rounded-xl text-[10px] font-mono-num leading-relaxed"
               style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)' }}
             >
-              PAGARPIX v1
+              PIX Seguro · Taxa 6,9% · D+1
             </div>
           </div>
         </aside>

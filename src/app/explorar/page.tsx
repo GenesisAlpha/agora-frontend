@@ -5,7 +5,7 @@ import { CampaignCard } from '@/components/CampaignCard';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { filterCampaignList, mergeDemoCampaigns , sanitizeCampaignList } from '@/lib/demo-campaigns';
+import { sanitizeCampaignList } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +22,7 @@ export default async function ExplorarPage({
   const category = typeof sp.category === 'string' ? sp.category : '';
   const type = typeof sp.type === 'string' ? sp.type : '';
 
-  // Backend list is filtered server-side; local demo fixtures are filtered
-  // in-memory with the same semantics and merged afterwards.
-  const qs = new URLSearchParams({ brand: brandSlug });
+  const qs = new URLSearchParams({ brand: brandSlug, limit: '50' });
   if (q) qs.set('q', q);
   if (category) qs.set('category', category);
   if (type) qs.set('type', type);
@@ -32,10 +30,7 @@ export default async function ExplorarPage({
   const data = await apiFetchServer<{ items: CampaignSummary[] }>(`/api/v1/campaigns?${qs.toString()}`, {
     brand: brandSlug,
   });
-  const backendItems = (data?.items || []) as (CampaignSummary & { ends_at?: string | null })[];
-
-  const merged = sanitizeCampaignList(brandSlug === 'agora' ? mergeDemoCampaigns(backendItems) : backendItems);
-  const items = q || category || type ? filterCampaignList(merged, { q, category, type }) : merged;
+  const items = sanitizeCampaignList((data?.items || []) as (CampaignSummary & { ends_at?: string | null })[]);
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
