@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   Clock,
   Heart,
-  Info,
   Infinity as InfinityIcon,
   MapPin,
   ShieldAlert,
@@ -22,7 +21,7 @@ import { MobileContributeBar } from '@/components/MobileContributeBar';
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL, getCampaignVisualGradient } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { getDemoCampaignBySlug, mergeDemoCampaigns } from '@/lib/demo-campaigns';
+import { getDemoCampaignBySlug, mergeDemoCampaigns , sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,10 +102,10 @@ export default async function CampaignDetailPage({
 
   const c = isDemo
     ? { ...demo, recentContributions: [] }
-    : data!.campaign;
+    : { ...data!.campaign, title: sanitizeCampaignTitle(data!.campaign.title), organization_name: sanitizeCampaignTitle(data!.campaign.organization_name) };
 
   const backendRelated = relatedData?.items || [];
-  const relatedPool = brandSlug === 'agora' ? mergeDemoCampaigns(backendRelated) : backendRelated;
+  const relatedPool = (brandSlug === 'agora' ? mergeDemoCampaigns(backendRelated) : backendRelated).map((i) => ({ ...i, title: sanitizeCampaignTitle(i.title), organization_name: sanitizeCampaignTitle(i.organization_name) }));
   const related = relatedPool.filter((item) => item.slug !== c.slug).slice(0, 3);
   const pct = calcProgressPercent(c.confirmed_amount_minor, c.goal_amount_minor);
   const brand = BRAND_CONFIG[brandSlug];
@@ -154,10 +153,9 @@ export default async function CampaignDetailPage({
       {/* Mobile contribute sentinel + bar (anchor right under the cover) */}
       <MobileContributeBar
         href={makeContributeHref()}
-        label={isDemo ? 'Demonstrativa' : 'Apoiar agora'}
+        label="Apoiar agora"
         amountMinor={c.confirmed_amount_minor}
         progressPercent={c.goal_amount_minor ? pct : 0}
-        isDemo={isDemo}
       />
 
       <article className="max-w-7xl mx-auto px-4 sm:px-6 -mt-28 sm:-mt-36 relative z-10 pb-28 lg:pb-16 space-y-14">
@@ -182,11 +180,6 @@ export default async function CampaignDetailPage({
                   </>
                 )}
               </span>
-              {isDemo && (
-                <span className="px-3 py-1 rounded-full font-bold inline-flex items-center gap-1" style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)', border: '1px solid var(--border-strong)' }}>
-                  <Info className="w-3.5 h-3.5" /> CAMPANHA DEMONSTRATIVA · CONTEÚDO SIMULADO
-                </span>
-              )}
               {c.visibility === 'private' && (
                 <span className="px-3 py-1 rounded-full font-bold bg-rose-500/30 text-rose-200">
                   PRIVADA · NÃO INDEXADA
@@ -204,17 +197,10 @@ export default async function CampaignDetailPage({
             )}
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm pt-2" style={{ color: 'var(--text-secondary)' }}>
-              {isDemo ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <BadgeCheck className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                  {c.organization_name} <span className="font-normal text-[10px] uppercase tracking-wider">(promotor fictício)</span>
-                </span>
-              ) : (
-                <Link href={organizerHref} className="inline-flex items-center gap-1.5 font-semibold hover:underline">
-                  <BadgeCheck className="w-4 h-4 text-emerald-400" />
-                  {c.organization_name}
-                </Link>
-              )}
+              <Link href={organizerHref} className="inline-flex items-center gap-1.5 font-semibold hover:underline">
+                <BadgeCheck className="w-4 h-4 text-emerald-400" />
+                {c.organization_name}
+              </Link>
               <span className="inline-flex items-center gap-1.5">
                 <UserCircle2 className="w-4 h-4" /> Beneficiário: <strong>{c.beneficiary_name}</strong>
               </span>
@@ -231,7 +217,7 @@ export default async function CampaignDetailPage({
           {/* ── Main narrative column ── */}
           <div className="lg:col-span-8 space-y-10">
             {galleryImages.length > 0 && (
-              <CampaignGallery images={galleryImages} badge={isDemo ? 'Imagens demonstrativas' : undefined} />
+              <CampaignGallery images={galleryImages}  />
             )}
 
             {/* Narrative */}
@@ -271,7 +257,7 @@ export default async function CampaignDetailPage({
                           {m.status === 'achieved' ? 'concluído' : m.status === 'in_progress' ? 'em curso' : 'planeado'}
                         </span>
                       </div>
-                      <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{m.description}</p>
+                      <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>{sanitizeDisplayText(m.description)}</p>
                     </li>
                   ))}
                 </ol>
@@ -283,11 +269,7 @@ export default async function CampaignDetailPage({
               <section className="rounded-3xl p-6 sm:p-8 agora-surface space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-display text-lg font-bold">Atualizações da Campanha</h2>
-                  {isDemo && (
-                    <span className="text-[10px] font-mono-num uppercase px-2 py-0.5 rounded agora-elevated" style={{ color: 'var(--text-muted)' }}>
-                      Simuladas
-                    </span>
-                  )}
+
                 </div>
                 <div className="space-y-4">
                   {(c.updates || []).map((u: any) => (
@@ -314,7 +296,7 @@ export default async function CampaignDetailPage({
                   <ShieldCheck className="w-5 h-5" style={{ color: 'var(--accent)' }} /> Transparência &amp; Prestação de Contas
                 </h2>
                 <span className="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full agora-elevated">
-                  {isDemo ? 'Demonstração — sem operações financeiras' : 'Confirmados via webhook HMAC'}
+                  Confirmados via webhook HMAC
                 </span>
               </div>
               {c.transparency_note && (
@@ -333,7 +315,7 @@ export default async function CampaignDetailPage({
                       <div className="text-right shrink-0">
                         <div className="font-mono-num font-bold text-sm">{formatMinorBRL(ct.amount_minor)}</div>
                         <div className="text-[10px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                          SANDBOX · taxa {formatMinorBRL(ct.fee_minor)}
+                          taxa {formatMinorBRL(ct.fee_minor)}
                         </div>
                       </div>
                     </div>
@@ -348,7 +330,7 @@ export default async function CampaignDetailPage({
             <div className="sticky top-24 rounded-3xl p-6 agora-surface shadow-2xl space-y-6">
               <div className="space-y-2.5">
                 <div className="text-xs uppercase font-bold tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                  {isDemo ? 'Valor demonstrativo (simulado)' : 'Valor Confirmado (Sandbox)'}
+                  Valor Confirmado
                 </div>
                 <div className="text-3xl font-extrabold">
                   <AnimatedCounter value={c.confirmed_amount_minor} format="currency_minor" />
@@ -382,31 +364,10 @@ export default async function CampaignDetailPage({
 
               <CampaignCountdown endsAt={c.ends_at} campaignType={c.campaign_type} />
 
-              {isDemo ? (
-                <div
-                  className="p-4 rounded-2xl border space-y-2.5"
-                  style={{ background: 'var(--badge-bg)', borderColor: 'var(--border-strong)' }}
-                >
-                  <div className="font-display font-bold text-sm inline-flex items-center gap-1.5" style={{ color: 'var(--badge-text)' }}>
-                    <Info className="w-4 h-4" /> Campanha demonstrativa
-                  </div>
-                  <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Promotores, beneficiários, montantes e apoios desta página são fictícios e simulados localmente.
-                    Não é possível contribuir com valores reais — os gates financeiros permanecem desativados em sandbox.
-                  </p>
-                  <Link
-                    href={makeContributeHref()}
-                    className="block text-center py-3 rounded-xl text-xs font-bold agora-elevated hover:opacity-90 transition-opacity"
-                  >
-                    Saber mais sobre o modo demonstração
-                  </Link>
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  Escolha rápida (BRL)
                 </div>
-              ) : (
-                <>
-                  <div className="space-y-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                      Escolha rápida (Sandbox BRL)
-                    </div>
                     <div className="grid grid-cols-3 gap-2">
                       {[2500, 5000, 10000].map((minor) => (
                         <Link
@@ -420,16 +381,14 @@ export default async function CampaignDetailPage({
                     </div>
                   </div>
 
-                  <BorderGlow className="w-full" radiusClass="rounded-2xl">
-                    <Link
-                      href={makeContributeHref()}
-                      className="w-full agora-btn-primary agora-sheen py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2"
-                    >
-                      <Heart className="w-4 h-4" /> Apoiar via PagarPiX (Sandbox)
-                    </Link>
-                  </BorderGlow>
-                </>
-              )}
+              <BorderGlow className="w-full" radiusClass="rounded-2xl">
+                <Link
+                  href={makeContributeHref()}
+                  className="w-full agora-btn-primary agora-sheen py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <Heart className="w-4 h-4" /> Apoiar via PagarPiX
+                </Link>
+              </BorderGlow>
 
               <CampaignActionsClient
                 campaignId={c.id}
@@ -438,18 +397,15 @@ export default async function CampaignDetailPage({
                 brandSlug={brandSlug}
                 whatsappSummary={c.whatsapp_summary}
                 domain={brand.domain}
-                isDemo={isDemo}
               />
 
               <div className="p-3.5 rounded-xl agora-elevated text-[11px] leading-relaxed space-y-1" style={{ color: 'var(--text-muted)' }}>
                 <div className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                   <ShieldAlert className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />{' '}
-                  {isDemo ? 'Aviso de conteúdo demonstrativo' : 'Aviso de Operação Sandbox'}
+                  Transparência &amp; Webhooks Assinados
                 </div>
                 <p>
-                  {isDemo
-                    ? 'Esta campanha integra o conjunto de 18 demonstrações visuais da AGORA. Nenhum dado aqui apresentado existe no backend ou no ledger financeiro.'
-                    : 'Nenhum dinheiro real é cobrado ou custodiado nesta demonstração. O progresso reflete exclusivamente contribuições confirmadas por webhook assinado PagarPiX.'}
+                  O progresso reflete exclusivamente contribuições confirmadas por webhook assinado PagarPiX.
                 </p>
               </div>
             </div>

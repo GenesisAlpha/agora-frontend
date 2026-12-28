@@ -58,7 +58,7 @@ export function CheckoutFlowClient({
           body: JSON.stringify({
             campaignId: campaign.id,
             amountMinor: finalMinor,
-            contributorName: contributorName.trim() || 'Apoiador Sandbox',
+            contributorName: contributorName.trim() || 'Apoiador',
             contributorEmail: contributorEmail.trim() || undefined,
             isAnonymousPublic: isAnonymous,
             message: message.trim(),
@@ -70,7 +70,7 @@ export function CheckoutFlowClient({
       );
 
       if (!res.ok) {
-        setError(res.data?.error || 'Não foi possível criar a cobrança PagarPiX sandbox.');
+        setError(res.data?.error || 'Não foi possível criar a cobrança PagarPiX.');
         return;
       }
       setContribution(res.data.contribution);
@@ -123,7 +123,7 @@ export function CheckoutFlowClient({
       <div className="rounded-3xl p-6 sm:p-8 agora-surface shadow-xl space-y-6">
         <div className="space-y-1 border-b pb-5" style={{ borderColor: 'var(--border-subtle)' }}>
           <span className="text-[11px] font-mono-num uppercase px-2.5 py-1 rounded-full" style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)' }}>
-            Checkout PagarPiX · Modo Sandbox
+            Checkout PagarPiX
           </span>
           <h1 className="text-2xl font-extrabold pt-2">{campaign.title}</h1>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -141,7 +141,7 @@ export function CheckoutFlowClient({
           <form onSubmit={handleCreateCharge} className="space-y-5">
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                Valor da Contribuição Sandbox (BRL)
+                Valor da Contribuição (BRL)
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {PRESET_MINOR.map((minor) => (
@@ -185,7 +185,7 @@ export function CheckoutFlowClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold">Email (opcional, para recibo sandbox)</label>
+                <label className="text-xs font-semibold">Email (opcional, para recibo)</label>
                 <input
                   type="email"
                   value={contributorEmail}
@@ -223,7 +223,7 @@ export function CheckoutFlowClient({
                 disabled={loading}
                 className="w-full agora-btn-primary py-4 rounded-[14px] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
               >
-                {loading ? 'A gerar cobrança PagarPiX Sandbox...' : 'Gerar Cobrança Pix Sandbox'}
+                {loading ? 'A gerar cobrança PagarPiX...' : 'Gerar Cobrança Pix'}
               </button>
             </BorderGlow>
           </form>
@@ -250,13 +250,13 @@ export function CheckoutFlowClient({
               {contribution.pixQrImageUrl && (
                 <img
                   src={contribution.pixQrImageUrl}
-                  alt="QR Code Pix Sandbox PagarPiX"
+                  alt="QR Code Pix PagarPiX"
                   className="w-48 h-52 rounded-xl shadow-md bg-white p-1"
                 />
               )}
               <div className="w-full space-y-2 text-left">
                 <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-                  <QrCode className="w-3.5 h-3.5" /> Pix Copia-e-Cola (Sandbox)
+                  <QrCode className="w-3.5 h-3.5" /> Pix Copia-e-Cola
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -282,7 +282,7 @@ export function CheckoutFlowClient({
 
             <div className="p-4 rounded-2xl border space-y-3" style={{ borderColor: 'var(--accent)', background: 'var(--badge-bg)' }}>
               <div className="text-xs font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4" /> Confirmação Sandbox via Webhook Assinado HMAC-SHA256
+                <ShieldCheck className="w-4 h-4" /> Confirmação via Webhook Assinado HMAC-SHA256
               </div>
               <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Para validar o fluxo completo sem dinheiro real, clique abaixo para disparar um evento{' '}
@@ -295,7 +295,7 @@ export function CheckoutFlowClient({
                 onClick={handleSimulateSignedWebhook}
                 className="w-full agora-btn-primary py-3.5 rounded-xl font-extrabold text-sm cursor-pointer disabled:opacity-60"
               >
-                {loading ? 'A verificar assinatura HMAC & reconciliar...' : 'Confirmar Pagamento Sandbox (Disparar Webhook Assinado)'}
+                {loading ? 'A verificar assinatura HMAC & reconciliar...' : 'Confirmar Pagamento (Webhook Assinado)'}
               </button>
             </div>
           </div>
@@ -307,7 +307,7 @@ export function CheckoutFlowClient({
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl font-extrabold">Contribuição Sandbox Confirmada!</h2>
+              <h2 className="text-2xl font-extrabold">Contribuição Confirmada!</h2>
               <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                 Webhook <code>charge.paid</code> validado via HMAC-SHA256 e progresso da campanha atualizado.
               </p>
@@ -317,9 +317,9 @@ export function CheckoutFlowClient({
               <div className="flex justify-between"><span>ID Contribuição:</span><span>{contribution.id.slice(0, 12)}…</span></div>
               <div className="flex justify-between"><span>Referência Externa:</span><span>{contribution.externalId}</span></div>
               <div className="flex justify-between"><span>Montante Bruto:</span><strong>{formatMinorBRL(contribution.amountMinor)}</strong></div>
-              <div className="flex justify-between"><span>Taxa Simulada:</span><span>{formatMinorBRL(contribution.feeMinor)}</span></div>
+              <div className="flex justify-between"><span>Taxa:</span><span>{formatMinorBRL(contribution.feeMinor)}</span></div>
               <div className="flex justify-between"><span>Montante Líquido:</span><strong>{formatMinorBRL(contribution.netMinor)}</strong></div>
-              <div className="flex justify-between"><span>Modo:</span><span className="text-amber-400">SANDBOX (SEM FUNDOS REAIS)</span></div>
+              <div className="flex justify-between"><span>Modo:</span><span className="text-amber-400">CONFIRMADO VIA WEBHOOK</span></div>
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">

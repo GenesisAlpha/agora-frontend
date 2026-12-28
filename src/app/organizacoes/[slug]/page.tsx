@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BadgeCheck, MapPin, Users } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { sanitizeCampaignList, sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 import { CampaignCard } from '@/components/CampaignCard';
 import { apiFetchServer } from '@/lib/api';
 import { getRequestBrand } from '@/lib/server-brand';
@@ -23,7 +24,13 @@ export default async function OrganizationDetailPage({
   );
   if (!data?.organization) notFound();
 
-  const { organization: org, campaigns, communities } = data;
+  const org = {
+    ...data.organization,
+    name: sanitizeCampaignTitle(data.organization.name),
+    description: sanitizeDisplayText(data.organization.description),
+  };
+  const campaigns = sanitizeCampaignList(data.campaigns || []);
+  const communities = sanitizeCampaignList(data.communities || []);
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>

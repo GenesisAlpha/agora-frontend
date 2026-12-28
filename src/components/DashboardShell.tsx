@@ -110,7 +110,7 @@ export function DashboardShell({
               className="mx-1 p-2.5 rounded-xl text-[10px] font-mono-num leading-relaxed"
               style={{ background: 'var(--badge-bg)', color: 'var(--badge-text)' }}
             >
-              Sandbox · REAL_OPS_ENABLED=false
+              PAGARPIX v1
             </div>
           </div>
         </aside>

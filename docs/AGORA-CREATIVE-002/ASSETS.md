@@ -1,5 +1,15 @@
 # AGORA-CREATIVE-002 — Origem e licenças dos recursos
 
+## Hero v3 (AGORA-CREATIVE-003)
+
+| Recurso | Ficheiro | Origem | Licença |
+|---|---|---|---|
+| Render "Coração de Fitas Metálicas Abraçadas" — desktop | `public/brand/agora-hero-coracao.webp` (1600×1200, 95 KB) | **Fornecido pela Direção do projeto** (upload direto, PNG 1448×1086 convertido para WebP q84) | Uso irrestrito na plataforma AGORA (ativo pertencente ao projeto) |
+| Render "Coração" — recorte mobile | `public/brand/agora-hero-coracao-mobile.webp` (420×1086, 48 KB) | Recorte portrait do mesmo ativo, centrado na escultura | Idem |
+| Animação Particle Rays v3 | `src/components/bits/ParticleRays.tsx` | Código fornecido pela Direção (inspirado no hero Raycast Agents — https://www.raycast.com/agents), transcrito para React 19 + TypeScript | Uso próprio do projeto; atribuição mantida no cabeçalho do ficheiro |
+
+- O logo oficial (`agora-emblem.png`, `agora-logo-horizontal.png`) e os masters **não foram alterados** — o coração substitui apenas o palco visual do Hero, a pedido expresso da Direção.
+
 ## Imagens demonstrativas (45 ficheiros WebP)
 
 | Conjunto | Pasta | Qtd | Origem | Licença |

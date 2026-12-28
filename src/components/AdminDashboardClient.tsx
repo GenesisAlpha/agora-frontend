@@ -53,10 +53,10 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
         <Lock className="w-8 h-8 mx-auto text-amber-400" />
         <div className="font-bold">Acesso restrito à administração AGORA</div>
         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          Entre com uma conta com papel <code>agora_admin</code> (ex.: demo <code>admin@agora.charity</code>).
+          Entre com uma conta com papel <code>agora_admin</code> (ex.: <code>admin@agora.charity</code>).
         </p>
         <Link href={withBrand('/entrar')} className="inline-block agora-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold">
-          Entrar como Admin Demo
+          Entrar como Admin
         </Link>
       </div>
     );
@@ -101,7 +101,7 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
           <div className="text-2xl font-mono-num font-extrabold mt-1">{data.summary.openReportsCount}</div>
         </div>
         <div className="p-4 rounded-2xl agora-surface overflow-hidden">
-          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Volume Confirmado (Sandbox)</div>
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Volume Confirmado</div>
           <div className="text-base sm:text-xl font-mono-num font-extrabold mt-1">
             {formatMinorBRL(data.summary.confirmedVolumeMinor)}
           </div>

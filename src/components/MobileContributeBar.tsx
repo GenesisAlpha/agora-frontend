@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { Heart, Info } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 /**
  * Mobile sticky contribute bar (AGORA-CREATIVE-002). On < lg screens, a
@@ -15,13 +15,11 @@ export function MobileContributeBar({
   label,
   amountMinor,
   progressPercent,
-  isDemo,
 }: {
   href: string;
   label: string;
   amountMinor: number;
   progressPercent: number;
-  isDemo?: boolean;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -74,7 +72,7 @@ export function MobileContributeBar({
             href={href}
             className="agora-btn-primary shrink-0 px-5 py-3 rounded-xl font-display font-bold text-xs inline-flex items-center gap-2"
           >
-            {isDemo ? <Info className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
+            <Heart className="w-4 h-4" />
             {label}
           </Link>
         </div>

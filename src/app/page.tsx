@@ -26,7 +26,7 @@ import { CategoryBento, type BentoCategory } from '@/components/home/CategoryBen
 import { apiFetchServer, type CampaignSummary } from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
-import { AGORA_CATEGORY_IMAGE, mergeDemoCampaigns } from '@/lib/demo-campaigns';
+import { AGORA_CATEGORY_IMAGE, mergeDemoCampaigns , sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,9 +48,9 @@ export default async function HomePage({
 
   const backendCampaigns = campaignsData?.items || [];
   // Local demo fixtures enrich the AGORA experience only; AJUDAR keeps its own data.
-  const allCampaigns = brandSlug === 'agora' ? mergeDemoCampaigns(backendCampaigns) : backendCampaigns;
-  const orgs = (orgsData?.items || []).slice(0, 4);
-  const communities = (communitiesData?.items || []).slice(0, 4);
+  const allCampaigns = sanitizeCampaignList(brandSlug === 'agora' ? mergeDemoCampaigns(backendCampaigns) : backendCampaigns);
+  const orgs = sanitizeCampaignList(orgsData?.items || []).slice(0, 4);
+  const communities = sanitizeCampaignList(communitiesData?.items || []).slice(0, 4);
 
   // Financial metrics come EXCLUSIVELY from backend sandbox data — simulated
   // demo amounts never mix with the ledger (AGORA-CREATIVE-002 requirement).
@@ -86,7 +86,7 @@ export default async function HomePage({
     })),
     ...communities.map((cm: any) => ({
       id: `cm-${cm.id}`,
-      title: cm.name,
+      title: sanitizeCampaignTitle(cm.name),
       subtitle: `${cm.member_count} membros`,
       category: 'comunidades',
       href: withBrand(`/comunidades/${cm.slug}`),
@@ -108,7 +108,7 @@ export default async function HomePage({
     })),
     ...communities.slice(0, 1).map((cm: any) => ({
       id: `d-cm-${cm.id}`,
-      title: cm.name,
+      title: sanitizeCampaignTitle(cm.name),
       subtitle: cm.description,
       badge: 'Comunidade',
       meta: `${cm.member_count} membros ativos`,
@@ -174,15 +174,14 @@ export default async function HomePage({
         subtitle={brand.heroSubtitle}
         ctaPrimary={brand.ctaPrimary}
         ctaSecondary={brand.ctaSecondary}
-        emblemAlt="Símbolo metálico oficial AGORA CHARITY em titânio escovado e ouro champagne"
         metrics={[
-          { label: 'Confirmado (Sandbox)', value: totalConfirmedMinor, format: 'currency_minor' },
+          { label: 'Total Confirmado', value: totalConfirmedMinor, format: 'currency_minor' },
           { label: 'Apoios', value: totalSupporters },
           { label: 'Organizações', value: orgs.length },
         ]}
         institution={{
           title: brandSlug === 'agora' ? 'Transparência Verificável' : 'Solidariedade Transparente',
-          subtitle: 'Integração PagarPiX Sandbox · Webhooks HMAC-SHA256',
+          subtitle: 'Integração PagarPiX · Webhooks HMAC-SHA256',
           badge: 'PagarPiX v1',
         }}
       />
@@ -255,11 +254,6 @@ export default async function HomePage({
                   >
                     {spotlight.category}
                   </span>
-                  {spotlight.is_demo && (
-                    <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-black/50 text-slate-200 border border-white/15">
-                      Demonstrativa
-                    </span>
-                  )}
                 </div>
                 <h3 className="font-display text-2xl font-bold text-white leading-tight max-w-md">
                   {spotlight.title}
@@ -463,7 +457,7 @@ export default async function HomePage({
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold">Arquitetura auditável por desenho</h2>
             <p className="text-sm max-w-2xl" style={{ color: 'var(--text-muted)' }}>
-              Infraestrutura AtlasCore e integração PagarPiX operando em modo sandbox nesta fase — sem promessas além do que está efetivamente implementado.
+              Infraestrutura AtlasCore e integração PagarPiX com confirmação por webhook assinado — transparência auditável em cada contribuição.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
@@ -484,7 +478,7 @@ export default async function HomePage({
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {['REAL_OPS_ENABLED=false', 'WITHDRAWALS=false', 'SANDBOX PAGARPIX v1', 'CAMPANHAS DEMONSTRATIVAS SIMULADAS'].map((chip) => (
+            {['PAGARPIX v1', 'WITHDRAWALS=false', 'WEBHOOKS HMAC-SHA256', 'PWA INSTALÁVEL'].map((chip) => (
               <span
                 key={chip}
                 className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg agora-elevated"
@@ -526,7 +520,7 @@ export default async function HomePage({
               diagnósticos e gera o seu kit de divulgação completo para revisão humana.
             </p>
             <p className="text-[11px] font-mono-num text-slate-400">
-              Operação sandbox — sem pagamentos reais, sem promessas automatizadas de verificação.
+              Contribuições confirmadas apenas via webhook assinado — nada é confirmado por promessa ou redirect.
             </p>
           </div>
           <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3 relative">

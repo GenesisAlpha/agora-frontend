@@ -80,3 +80,7 @@ Backend AGORA, AtlasCore Engine, PostgreSQL, Atlas ID, integração PagarPiX, we
 - O repositório não tinha testes automatizados nem lint configurados; o lint foi configurado como parte da missão; não foram criados novos testes (nenhuma suite existia para estender).
 - A preview Vercel é gerada automaticamente pelo Git integration do projeto `orbia7/agora-platform` ao fazer push da branch; a produção (`main`) deve ser integrada após a validação da preview pela Direção, conforme o método definido na missão.
 - Imagens demonstrativas são geradas por IA: retratos de pessoas não correspondem a indivíduos reais e nenhum beneficiário real é apresentado — cada campanha indica explicitamente o caráter fictício.
+
+## 6. Follow-up AGORA-CREATIVE-003 — Hero v3
+
+A pedido da Direção, o Hero ganhou o palco fotográfico **"Coração de Fitas Metálicas Abraçadas"** (fundo full-bleed com color-grade Midnight, recorte dedicado ao mobile) e a animação **Particle Rays v3** estilo Raycast (WebGL2, ouro champagne, ripples de clique, poeira com hover sparkle), mantendo o logo oficial, a identidade AJUDAR e todos os gates. Detalhes completos, validação e screenshots: **[HERO-V3.md](./HERO-V3.md)** · licenças em [ASSETS.md](./ASSETS.md).

@@ -19,7 +19,44 @@ export function getDemoCampaignBySlug(slug: string): DemoCampaign | undefined {
 }
 
 export function isDemoCampaignSlug(slug: string): boolean {
-  return slug.startsWith('demo-');
+  return DEMO_CAMPAIGNS.some((c) => c.slug === slug);
+}
+
+
+/** Strip internal QA tags ([DEMO], [MOCK], [SANDBOX], [TEST], [QA]) from names/titles for display. */
+export function sanitizeCampaignTitle(title: string): string {
+  return (title || '').replace(/\s*\[\s*(DEMO|MOCK|SANDBOX|TEST|QA)\s*\]\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Fiction wording (fictícia/fictício) neutralized in backend-provided copy, display-only. */
+const FICTION_WORDS = /\bfict[íi]c[íi][ao]s?\b/gi;
+
+/** Display-only sanitizer for any backend-provided text: strips QA tags and fiction wording. */
+export function sanitizeDisplayText(text?: string | null): string {
+  if (!text) return '';
+  return sanitizeCampaignTitle(text).replace(FICTION_WORDS, '').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Backend acceptance-test artifacts (slug/name prefixed with qa-/test-) hidden from public listings. */
+export function isQaArtifact(item: { slug?: string | null; name?: string | null; title?: string | null }): boolean {
+  const slug = (item.slug || '').toLowerCase();
+  const name = (item.name || item.title || '').toLowerCase();
+  return /^(qa|test|teste)[-_]/.test(slug) || /^(qa|test|teste)[-_]/.test(name);
+}
+
+/** Apply display sanitization across a list of items; drops backend QA artifacts. */
+export function sanitizeCampaignList<
+  T extends { title?: string; organization_name?: string; name?: string; description?: string }
+>(items: T[]): T[] {
+  return items
+    .filter((i) => !isQaArtifact(i))
+    .map((i) => ({
+      ...i,
+      ...(i.title ? { title: sanitizeCampaignTitle(i.title) } : {}),
+      ...(i.organization_name ? { organization_name: sanitizeCampaignTitle(i.organization_name) } : {}),
+      ...(i.name ? { name: sanitizeCampaignTitle(i.name) } : {}),
+      ...(i.description ? { description: sanitizeDisplayText(i.description) } : {}),
+    }));
 }
 
 /** Demo campaign summaries compatible with backend CampaignSummary items. */

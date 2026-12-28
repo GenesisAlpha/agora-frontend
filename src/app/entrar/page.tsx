@@ -30,11 +30,12 @@ export default async function EntrarPage({
             }}
           >
             <ParticleRays
-              blueColor={isAgora ? '84, 135, 255' : '16, 185, 129'}
-              goldColor={isAgora ? '201, 155, 66' : '15, 76, 92'}
-              originX={0.24}
-              originY={0.14}
-              density={0.8}
+              color={isAgora ? '#C99B42' : '#10B981'}
+              particleColor={isAgora ? '#F2D48A' : '#6EE7B7'}
+              originX={0.3}
+              rayCount={9}
+              particleCount={8000}
+              introDuration={1.5}
             />
             <div
               aria-hidden="true"
@@ -70,7 +71,7 @@ export default async function EntrarPage({
                   : 'Campanhas de saúde, emergências, proteção animal e apoio familiar com acompanhamento público de cada contribuição confirmada.'}
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {['Atlas ID', 'PagarPiX Sandbox', 'PWA Instalável', 'Multi-Tenant'].map((chip) => (
+                {['Atlas ID', 'PagarPiX', 'PWA Instalável', 'Multi-Tenant'].map((chip) => (
                   <span
                     key={chip}
                     className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg border"

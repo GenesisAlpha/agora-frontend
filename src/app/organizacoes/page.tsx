@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BadgeCheck, Building2, MapPin } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 import { apiFetchServer } from '@/lib/api';
 import { getRequestBrand } from '@/lib/server-brand';
 
@@ -13,7 +14,7 @@ export default async function OrganizacoesPage({
 }) {
   const { brandSlug, isPreviewHost } = await getRequestBrand(searchParams);
   const data = await apiFetchServer<{ items: any[] }>('/api/v1/organizations', { brand: brandSlug });
-  const orgs = data?.items || [];
+  const orgs = sanitizeCampaignList(data?.items || []);
 
   return (
     <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
