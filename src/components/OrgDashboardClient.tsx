@@ -12,6 +12,7 @@ import {
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { WithdrawalPanel } from './WithdrawalPanel';
 import { OrgDigitalCatalogPanel } from './OrgDigitalCatalogPanel';
+import { OrgMarketingKitPanel } from './OrgMarketingKitPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -382,6 +383,12 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
           />
 
           <OrgDigitalCatalogPanel
+            brandSlug={brandSlug}
+            organizationId={selectedId}
+            campaigns={dash.campaigns || []}
+          />
+
+          <OrgMarketingKitPanel
             brandSlug={brandSlug}
             organizationId={selectedId}
             campaigns={dash.campaigns || []}

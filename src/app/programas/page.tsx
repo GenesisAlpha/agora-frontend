@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, BadgeCheck, Layers, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { MyPetsImpactCard } from '@/components/MyPetsImpactCard';
 import { apiFetchServer } from '@/lib/api';
 import { getRequestBrand } from '@/lib/server-brand';
 
@@ -42,6 +43,8 @@ export default async function ProgramasPage({
             <ShoppingBag className="w-4 h-4" style={{ color: 'var(--accent)' }} /> AGORA Impacto Digital
           </Link>
         </div>
+
+        <MyPetsImpactCard brandSlug={brandSlug} />
 
         {programs.length === 0 ? (
           <div className="p-10 rounded-3xl agora-surface text-center space-y-4">

@@ -22,6 +22,7 @@ import {
 import { apiFetchClient, getStoredToken, setStoredToken } from '@/lib/api';
 import { BRAND_CONFIG, BrandSlug } from '@/lib/brand';
 import { BorderGlow } from './bits/BorderGlow';
+import { TrackingProvider } from './TrackingProvider';
 
 export function AppShell({
   brandSlug,
@@ -323,6 +324,7 @@ export function AppShell({
 
       {/* Main Content */}
       <main className="flex-1">{children}</main>
+      <TrackingProvider brandSlug={brandSlug} />
 
       {/* Institutional Footer */}
       <footer className="border-t mt-20 py-12" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-obsidian)' }}>

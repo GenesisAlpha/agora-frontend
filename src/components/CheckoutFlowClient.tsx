@@ -20,6 +20,7 @@ import { PixLogo } from '@/components/PaymentBrandLogos';
 import { CampaignDigitalSupportBox } from '@/components/CampaignDigitalSupportBox';
 import { apiFetchClient, isIllustrativeCampaign } from '@/lib/api';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
+import { createDedupEventId, emitConfirmedPurchaseEvent, getStoredUtms } from '@/lib/tracking';
 
 const PRESET_MINOR = [1500, 2500, 5000, 10000, 25000];
 const MIN_AMOUNT_MINOR = 1000; // R$ 10,00
@@ -112,6 +113,13 @@ export function CheckoutFlowClient({
       const latest = res.data.contribution;
       setContribution(latest);
       if (latest.status === 'confirmed' || latest.status === 'paid' || latest.status === 'settled') {
+        emitConfirmedPurchaseEvent({
+          dedupEventId: latest.dedupEventId || latest.id,
+          valueMinor: Number(latest.amountMinor || 0),
+          currency: latest.currency || 'BRL',
+          contentId: campaign.slug,
+          contentType: 'campaign_contribution',
+        });
         setStep('confirmed');
       }
     };
@@ -182,6 +190,8 @@ export function CheckoutFlowClient({
             message: message.trim(),
             idempotencyKey,
             privateToken,
+            utm: getStoredUtms(),
+            dedupEventId: createDedupEventId('ctr'),
             ...(isIllustrative ? { paymentMode: 'homologation', homologation: true } : {}),
           }),
         },

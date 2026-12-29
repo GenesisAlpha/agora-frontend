@@ -18,11 +18,23 @@ import {
 } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
 import { BrandSlug } from '@/lib/brand';
+import { createDedupEventId, getStoredUtms } from '@/lib/tracking';
 import { InternationalPaymentMarks, PixLogo } from './PaymentBrandLogos';
 import { WhopCheckoutEmbedBox } from './WhopCheckoutEmbedBox';
+import { MyPetsImpactCard } from './MyPetsImpactCard';
 
 const MULTI_TIERS_MINOR = [1000, 2000, 3000, 5000, 10000];
 const CURRENCIES: ('BRL' | 'EUR' | 'USD')[] = ['BRL', 'EUR', 'USD'];
+const EDITORIAL_COLLECTIONS = [
+  { slug: 'agora-faith', label: 'AGORA Faith' },
+  { slug: 'agora-animal', label: 'AGORA Animal' },
+  { slug: 'agora-health', label: 'AGORA Health' },
+  { slug: 'agora-education', label: 'AGORA Education' },
+  { slug: 'agora-living', label: 'AGORA Living' },
+  { slug: 'agora-green', label: 'AGORA Green' },
+  { slug: 'agora-social', label: 'AGORA Social' },
+  { slug: 'agora-culture-sports', label: 'AGORA Culture & Sports' },
+];
 
 function formatCurrency(minor: number, currency = 'BRL'): string {
   const cur = (currency || 'BRL').toUpperCase();
@@ -40,6 +52,8 @@ export function DigitalImpactClient({
   isPreviewHost: boolean;
 }) {
   const [products] = useState<any[]>(initialProducts);
+  const [collectionFilter, setCollectionFilter] = useState<string>('');
+  const [langFilter, setLangFilter] = useState<string>('');
   const [selected, setSelected] = useState<any>(null);
   const [provider, setProvider] = useState<'whop' | 'pagarpix' | 'iban_sepa'>('whop');
   const [currency, setCurrency] = useState<'BRL' | 'EUR' | 'USD'>('EUR');
@@ -90,6 +104,8 @@ export function DigitalImpactClient({
             buyerName: buyerName.trim(),
             buyerEmail: buyerEmail.trim(),
             idempotencyKey,
+            utm: getStoredUtms(),
+            dedupEventId: createDedupEventId('dig'),
           }),
         },
         brandSlug
@@ -162,7 +178,66 @@ export function DigitalImpactClient({
         </span>
       </div>
 
-      {products.length === 0 ? (
+      <MyPetsImpactCard brandSlug={brandSlug} />
+
+      {/* 8 Editorial Collections & Language Filter */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCollectionFilter('')}
+              className="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border"
+              style={
+                !collectionFilter
+                  ? { background: 'var(--accent)', color: 'var(--accent-ink)', borderColor: 'var(--accent)' }
+                  : { borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }
+              }
+            >
+              Todas as Coleções
+            </button>
+            {EDITORIAL_COLLECTIONS.map((col) => (
+              <button
+                key={col.slug}
+                type="button"
+                onClick={() => setCollectionFilter(col.slug)}
+                className="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border"
+                style={
+                  collectionFilter === col.slug
+                    ? { background: 'var(--accent)', color: 'var(--accent-ink)', borderColor: 'var(--accent)' }
+                    : { borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }
+                }
+              >
+                {col.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex rounded-xl p-0.5 agora-surface text-[11px] font-bold">
+            {[
+              { id: '', label: 'Todos' },
+              { id: 'pt', label: 'PT' },
+              { id: 'en', label: 'EN' },
+              { id: 'es', label: 'ES' },
+            ].map((l) => (
+              <button
+                key={l.id || 'all'}
+                type="button"
+                onClick={() => setLangFilter(l.id)}
+                className="px-2.5 py-1 rounded-lg cursor-pointer"
+                style={
+                  langFilter === l.id
+                    ? { background: 'var(--accent)', color: 'var(--accent-ink)' }
+                    : { color: 'var(--text-secondary)' }
+                }
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {products.filter((p) => (!collectionFilter || p.collection_slug === collectionFilter) && (!langFilter || (p.language || 'pt') === langFilter)).length === 0 ? (
         <div className="p-10 rounded-3xl agora-surface text-center space-y-4">
           <Sparkles className="w-9 h-9 mx-auto" style={{ color: 'var(--accent)' }} />
           <h2 className="font-display text-xl font-bold">Catálogo digital em preparação</h2>
@@ -175,7 +250,9 @@ export function DigitalImpactClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {products.map((prod) => {
+          {products
+            .filter((p) => (!collectionFilter || p.collection_slug === collectionFilter) && (!langFilter || (p.language || 'pt') === langFilter))
+            .map((prod) => {
             const impactText =
               prod.allocation_description ||
               prod.impact_label ||
@@ -228,6 +305,17 @@ export function DigitalImpactClient({
                       <span>Missão: {impactText}</span>
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                      {prod.sku && <span className="px-2 py-0.5 rounded agora-elevated">SKU: {prod.sku}</span>}
+                      {prod.version && <span className="px-2 py-0.5 rounded agora-elevated">v{prod.version}</span>}
+                      {prod.language && <span className="px-2 py-0.5 rounded agora-elevated uppercase">{prod.language}</span>}
+                      {(prod.file_sha256 || prod.file_size_bytes) && (
+                        <span className="px-2 py-0.5 rounded agora-elevated text-emerald-400">
+                          ✓ PDF Verificado{prod.file_size_bytes ? ` (${(Number(prod.file_size_bytes) / (1024 * 1024)).toFixed(1)} MB)` : ''}
+                        </span>
+                      )}
+                    </div>
+
                     {prod.description && (
                       <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-secondary)' }}>
                         {prod.description}
@@ -244,6 +332,16 @@ export function DigitalImpactClient({
                       <ShieldCheck className="w-4 h-4" />
                       Adquirir eBook (Checkout Seguro)
                     </button>
+                    {prod.hotmart_checkout_url && (
+                      <a
+                        href={prod.hotmart_checkout_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 rounded-xl agora-elevated text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90"
+                      >
+                        <Globe className="w-3.5 h-3.5" /> Comprar via Hotmart
+                      </a>
+                    )}
                     <p className="text-[11px] text-center" style={{ color: 'var(--text-muted)' }}>
                       Entrega imediata na sua Biblioteca Digital e por email após confirmação.
                     </p>
