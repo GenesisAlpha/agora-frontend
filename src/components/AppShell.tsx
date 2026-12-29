@@ -343,11 +343,11 @@ export function AppShell({
             </div>
             <p className="text-xs leading-relaxed max-w-md" style={{ color: 'var(--text-muted)' }}>
               Plataforma solidária e comunitária para igrejas, associações, famílias e projetos sociais.
-              Pagamentos seguros via PIX processados pela PagarPiX, com taxa transparente de 6,9%, liquidação D+1 e prestação de contas pública.
+              Pagamentos seguros via PIX processados pela PagarPiX, com confirmação automática e prestação de contas pública.
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
               <span className="px-2.5 py-1 rounded-lg agora-surface">PIX SEGURO</span>
-              <span className="px-2.5 py-1 rounded-lg agora-surface">TAXA 6,9% · D+1</span>
+              <span className="px-2.5 py-1 rounded-lg agora-surface">TRANSPARÊNCIA ABERTA</span>
               <span className="px-2.5 py-1 rounded-lg agora-surface">APP INSTALÁVEL</span>
             </div>
           </div>
@@ -358,9 +358,11 @@ export function AppShell({
             </div>
             <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
               <li><Link href={withBrand('/explorar')} className="hover:underline">Campanhas públicas</Link></li>
+              <li><Link href={withBrand('/programas')} className="hover:underline">Programas Institucionais</Link></li>
+              <li><Link href={withBrand('/impacto-digital')} className="hover:underline">AGORA Impacto Digital</Link></li>
               <li><Link href={withBrand('/organizacoes')} className="hover:underline">Organizações</Link></li>
               <li><Link href={withBrand('/comunidades')} className="hover:underline">Comunidades</Link></li>
-              <li><Link href={withBrand('/criar-campanha')} className="hover:underline">Assistente IA</Link></li>
+              <li><Link href={withBrand('/criar-campanha')} className="hover:underline">Criar Campanha</Link></li>
             </ul>
           </div>
 
@@ -370,6 +372,7 @@ export function AppShell({
             </div>
             <ul className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
               <li><Link href={withBrand('/painel/contribuinte')} className="hover:underline">Contribuinte</Link></li>
+              <li><Link href={withBrand('/painel/biblioteca')} className="hover:underline">Biblioteca Digital</Link></li>
               <li><Link href={withBrand('/painel/promotor')} className="hover:underline">Promotor</Link></li>
               <li><Link href={withBrand('/painel/organizacao')} className="hover:underline">Organizações</Link></li>
               <li><Link href={withBrand('/painel/admin')} className="hover:underline">AGORA Admin</Link></li>

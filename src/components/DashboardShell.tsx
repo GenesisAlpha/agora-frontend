@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, Compass, Heart, Megaphone, Shield, Sparkles, type LucideIcon } from 'lucide-react';
+import { BookOpen, Building2, Compass, Heart, Megaphone, Shield, Sparkles, type LucideIcon } from 'lucide-react';
 import { BrandSlug } from '@/lib/brand';
 
 interface NavItem {
@@ -31,9 +31,10 @@ export function DashboardShell({
 
   const navItems: NavItem[] = [
     { href: '/painel/contribuinte', label: 'Contribuinte', short: 'Apoios', icon: Heart },
+    { href: '/painel/biblioteca', label: 'Biblioteca Digital', short: 'Biblio', icon: BookOpen },
     { href: '/painel/promotor', label: 'Promotor', short: 'Promotor', icon: Megaphone },
     { href: '/painel/organizacao', label: 'Organizações', short: 'Orgs', icon: Building2 },
-    { href: '/criar-campanha', label: 'Assistente IA', short: 'IA', icon: Sparkles },
+    { href: '/criar-campanha', label: 'Criar Campanha', short: 'Criar', icon: Sparkles },
     { href: '/painel/admin', label: 'AGORA Admin', short: 'Admin', icon: Shield },
   ];
 
@@ -133,7 +134,7 @@ export function DashboardShell({
           paddingBottom: 'max(env(safe-area-inset-bottom), 6px)',
         }}
       >
-        <div className="grid grid-cols-5 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-6 gap-1 max-w-md mx-auto">
           {navItems.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;

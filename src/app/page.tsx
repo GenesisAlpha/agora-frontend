@@ -188,7 +188,7 @@ export default async function HomePage({
         ]}
         institution={{
           title: brandSlug === 'agora' ? 'Transparência Verificável' : 'Solidariedade Transparente',
-          subtitle: 'Pagamento seguro via PIX · Taxa 6,9% · Liquidação D+1',
+          subtitle: 'Pagamento seguro via PIX · Confirmação automática',
           badge: 'PIX Seguro',
         }}
       />
@@ -465,7 +465,7 @@ export default async function HomePage({
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold">Prestação de contas clara em cada etapa</h2>
             <p className="text-sm max-w-2xl" style={{ color: 'var(--text-muted)' }}>
-              Infraestrutura AtlasCore com pagamentos seguros via PIX processados pela PagarPiX — confirmação automática, taxa transparente de 6,9% e liquidação D+1.
+              Infraestrutura AtlasCore com pagamentos seguros via PIX processados pela PagarPiX — confirmação automática, recibo transparente e acompanhamento público de cada causa.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
@@ -486,7 +486,7 @@ export default async function HomePage({
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            {['PAGAMENTO SEGURO VIA PIX', 'TAXA 6,9% · D+1', 'CONFIRMAÇÃO AUTOMÁTICA', 'APP INSTALÁVEL'].map((chip) => (
+            {['PAGAMENTO SEGURO VIA PIX', 'CONFIRMAÇÃO AUTOMÁTICA', 'TRANSPARÊNCIA ABERTA', 'APP INSTALÁVEL'].map((chip) => (
               <span
                 key={chip}
                 className="text-[10px] font-mono-num px-2.5 py-1 rounded-lg agora-elevated"
@@ -528,7 +528,7 @@ export default async function HomePage({
               diagnósticos e gera o seu kit de divulgação completo para revisão humana.
             </p>
             <p className="text-[11px] font-mono-num text-slate-400">
-              Pagamento seguro via PIX com confirmação automática · Taxa operacional de 6,9% · Liquidação D+1.
+              Pagamento seguro via PIX com confirmação automática e prestação de contas aberta.
             </p>
           </div>
           <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3 relative">

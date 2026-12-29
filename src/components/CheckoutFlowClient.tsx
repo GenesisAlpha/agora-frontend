@@ -21,7 +21,6 @@ import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 const PRESET_MINOR = [1500, 2500, 5000, 10000, 25000];
 const MIN_AMOUNT_MINOR = 1000; // R$ 10,00
-const FEE_RATE = 0.069; // 6.9%
 
 function formatCpfCnpj(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 14);
@@ -79,9 +78,6 @@ export function CheckoutFlowClient({
     const val = Math.round(Number(customReais.replace(',', '.')) * 100);
     return Number.isFinite(val) ? val : 0;
   }, [customReais]);
-
-  const estimatedFeeMinor = Math.round(Math.max(0, parsedMinor) * FEE_RATE);
-  const estimatedNetMinor = Math.max(0, parsedMinor - estimatedFeeMinor);
 
   function selectPreset(minor: number) {
     setAmountMinor(minor);
@@ -252,6 +248,9 @@ export function CheckoutFlowClient({
             >
               Pagamento seguro via PIX
             </span>
+            <span className="text-[11px] px-2.5 py-1 rounded-full agora-elevated" style={{ color: 'var(--text-secondary)' }}>
+              Contribua sem precisar criar conta
+            </span>
             {isIllustrative && (
               <span className="text-[11px] px-2.5 py-1 rounded-full agora-elevated" style={{ color: 'var(--text-muted)' }}>
                 Campanha ilustrativa de apresentação
@@ -333,13 +332,13 @@ export function CheckoutFlowClient({
               {parsedMinor >= MIN_AMOUNT_MINOR && (
                 <div className="p-3 rounded-xl agora-elevated text-[11px] flex flex-wrap justify-between gap-2" style={{ color: 'var(--text-muted)' }}>
                   <span>
-                    Taxa operacional (6,9%): <strong className="font-mono-num">{formatMinorBRL(estimatedFeeMinor)}</strong>
+                    Total a pagar via PIX:{' '}
+                    <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
+                      {formatMinorBRL(parsedMinor)}
+                    </strong>
                   </span>
                   <span>
-                    Valor líquido à campanha (D+1):{' '}
-                    <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
-                      {formatMinorBRL(estimatedNetMinor)}
-                    </strong>
+                    Destinatário: <strong style={{ color: 'var(--text-primary)' }}>{campaign.beneficiary_name}</strong>
                   </span>
                 </div>
               )}
@@ -413,8 +412,7 @@ export function CheckoutFlowClient({
                   className="w-4 h-4 mt-0.5 rounded"
                 />
                 <span>
-                  Li e aceito os termos de contribuição, a política de privacidade e a taxa operacional de 6,9% com
-                  liquidação D+1.
+                  Li e aceito os termos de contribuição e a política de privacidade, ciente dos encargos aplicáveis da plataforma.
                 </span>
               </label>
             </div>
@@ -453,7 +451,7 @@ export function CheckoutFlowClient({
               <div className="sm:text-right font-mono-num">
                 <div className="text-lg font-extrabold">{formatMinorBRL(contribution.amountMinor)}</div>
                 <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Taxa: {formatMinorBRL(contribution.feeMinor)} · Líquido: {formatMinorBRL(contribution.netMinor)}
+                  Destinatário: {campaign.beneficiary_name}
                 </div>
               </div>
             </div>
@@ -556,16 +554,12 @@ export function CheckoutFlowClient({
                 <span>{new Date(contribution.confirmedAt || contribution.createdAt || Date.now()).toLocaleString('pt-BR')}</span>
               </div>
               <div className="flex justify-between">
-                <span>Valor Bruto:</span>
+                <span>Valor Pago:</span>
                 <strong>{formatMinorBRL(contribution.amountMinor)}</strong>
               </div>
               <div className="flex justify-between">
-                <span>Taxa operacional (6,9%):</span>
-                <span>{formatMinorBRL(contribution.feeMinor)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Valor Líquido (D+1):</span>
-                <strong>{formatMinorBRL(contribution.netMinor)}</strong>
+                <span>Destinatário:</span>
+                <span className="truncate max-w-[200px] text-right">{campaign.beneficiary_name}</span>
               </div>
               <div className="flex justify-between">
                 <span>Estado:</span>

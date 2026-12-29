@@ -358,7 +358,7 @@ export default async function MicaelaCampaignPage({
                   Pagamento seguro via PIX
                 </div>
                 <p>
-                  Contribuição mínima de R$ 10,00 com confirmação automática. Taxa operacional de 6,9% e liquidação D+1.
+                  Contribuição mínima de R$ 10,00 com confirmação automática. Sem necessidade de criar conta.
                 </p>
               </div>
             </div>
