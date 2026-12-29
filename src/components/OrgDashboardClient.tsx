@@ -10,6 +10,7 @@ import {
   isIllustrativeCampaign,
 } from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
+import { WithdrawalPanel } from './WithdrawalPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -368,61 +369,16 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
               </div>
             </div>
 
-            {/* Org Withdrawal Form */}
-            <div className="pt-4 border-t space-y-3" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-bold flex items-center gap-1.5">
-                  <ArrowDownToLine className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Solicitar levantamento institucional
-                </div>
-                <div className="flex rounded-xl p-0.5 agora-elevated text-[11px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setWithdrawMode('manual')}
-                    className="px-2.5 py-1 rounded-lg cursor-pointer"
-                    style={withdrawMode === 'manual' ? { background: 'var(--accent)', color: 'var(--accent-ink)' } : { color: 'var(--text-secondary)' }}
-                  >
-                    Manual
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWithdrawMode('auto')}
-                    className="px-2.5 py-1 rounded-lg cursor-pointer"
-                    style={withdrawMode === 'auto' ? { background: 'var(--accent)', color: 'var(--accent-ink)' } : { color: 'var(--text-secondary)' }}
-                  >
-                    Automático (D+1)
-                  </button>
-                </div>
-              </div>
-
-              <form onSubmit={handleOrgWithdrawal} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                <input
-                  type="text"
-                  required
-                  value={withdrawPixKey}
-                  onChange={(e) => setWithdrawPixKey(e.target.value)}
-                  placeholder="Chave PIX da organização"
-                  className="sm:col-span-5 px-3 py-2 rounded-xl agora-elevated text-xs outline-none"
-                />
-                <input
-                  type="number"
-                  step="0.01"
-                  min="10"
-                  disabled={availableMinor <= 0}
-                  value={withdrawAmountReais}
-                  onChange={(e) => setWithdrawAmountReais(e.target.value)}
-                  placeholder={availableMinor > 0 ? `Até ${formatMinorBRL(availableMinor)}` : 'Sem saldo disponível'}
-                  className="sm:col-span-4 px-3 py-2 rounded-xl agora-elevated font-mono-num text-xs outline-none disabled:opacity-50"
-                />
-                <button
-                  type="submit"
-                  disabled={withdrawBusy || availableMinor <= 0}
-                  className="sm:col-span-3 agora-btn-primary py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50"
-                >
-                  {withdrawBusy ? 'A solicitar...' : 'Solicitar levantamento'}
-                </button>
-              </form>
-            </div>
           </div>
+
+          <WithdrawalPanel
+            brandSlug={brandSlug}
+            organizationId={selectedId}
+            availableMinor={availableMinor}
+            isIllustrative={isIllustrativeOrg}
+            title="Solicitar levantamento institucional"
+            onUpdated={() => refreshDash(selectedId)}
+          />
 
           {/* Members, Invitations & Communities */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

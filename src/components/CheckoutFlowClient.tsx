@@ -184,6 +184,7 @@ export function CheckoutFlowClient({
             message: message.trim(),
             idempotencyKey,
             privateToken,
+            ...(isIllustrative ? { paymentMode: 'homologation', homologation: true } : {}),
           }),
         },
         brandSlug
@@ -199,7 +200,13 @@ export function CheckoutFlowClient({
         return;
       }
       setContribution(res.data.contribution);
-      setHomologationOnly(Boolean(res.data?.homologationOnly || isIllustrative));
+      setHomologationOnly(
+        Boolean(
+          res.data?.homologationOnly ||
+            res.data?.contribution?.paymentMode === 'homologation' ||
+            isIllustrative
+        )
+      );
       setStep('checkout');
     } finally {
       setLoading(false);
@@ -562,7 +569,9 @@ export function CheckoutFlowClient({
               </div>
               <div className="flex justify-between">
                 <span>Estado:</span>
-                <span className="text-emerald-400 font-bold">CONFIRMADO VIA PIX</span>
+                <span className={homologationOnly ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>
+                  {homologationOnly ? 'HOMOLOGAÇÃO (SEM COBRANÇA REAL)' : 'CONFIRMADO VIA PIX'}
+                </span>
               </div>
             </div>
 

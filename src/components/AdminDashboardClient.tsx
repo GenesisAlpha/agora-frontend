@@ -10,6 +10,7 @@ import {
   isIllustrativeCampaign,
 } from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
+import { AdminWithdrawalsPanel } from './AdminWithdrawalsPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -163,6 +164,9 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
           </div>
         </div>
       </section>
+
+      {/* Assisted Withdrawals Management */}
+      <AdminWithdrawalsPanel brandSlug={brandSlug} />
 
       {/* Campaigns Moderation & Featured Curation */}
       <section className="p-6 rounded-3xl agora-surface space-y-4">
