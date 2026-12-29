@@ -159,6 +159,7 @@ export function DigitalImpactClient({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {products.map((prod) => {
             const impactText =
+              prod.allocation_description ||
               prod.impact_label ||
               prod.metadata?.impactLabel ||
               (prod.impact_allocation_pct
@@ -262,9 +263,9 @@ export function DigitalImpactClient({
                   <span className="text-sm font-mono-num font-extrabold">
                     {formatCurrency(selected.price_minor, selected.currency)}
                   </span>
-                  {(selected.impact_label || selected.metadata?.impactLabel) && (
+                  {(selected.allocation_description || selected.impact_label || selected.metadata?.impactLabel) && (
                     <span className="text-xs font-semibold text-emerald-400">
-                      ♥ {selected.impact_label || selected.metadata?.impactLabel}
+                      ♥ {selected.allocation_description || selected.impact_label || selected.metadata?.impactLabel}
                     </span>
                   )}
                 </div>
