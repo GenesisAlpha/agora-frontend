@@ -21,6 +21,7 @@ import {
 } from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { WithdrawalPanel } from './WithdrawalPanel';
+import { OrgDigitalCatalogPanel } from './OrgDigitalCatalogPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -345,7 +346,7 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold text-base">Resumo Financeiro &amp; Disponibilidade</h2>
           <span className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-            Taxa operacional 6,9% · Liquidação D+1
+            PIX 15% (D+2 novas / D+1 validadas) · Internacional 20% próprio / 30% Team AGORA (10–15d)
           </span>
         </div>
 
@@ -355,7 +356,7 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
             <div className="font-mono-num font-extrabold text-base mt-1">{formatMinorBRL(confirmedGrossMinor)}</div>
           </div>
           <div className="p-3.5 rounded-2xl agora-elevated">
-            <div style={{ color: 'var(--text-muted)' }}>Taxa (6,9%)</div>
+            <div style={{ color: 'var(--text-muted)' }}>Taxa PIX (15%)</div>
             <div className="font-mono-num font-bold text-base mt-1">{formatMinorBRL(confirmedFeeMinor)}</div>
           </div>
           <div className="p-3.5 rounded-2xl agora-elevated">
@@ -404,6 +405,13 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
         organizationId={orgId || undefined}
         availableMinor={availableMinor}
         onUpdated={loadData}
+      />
+
+      {/* Catálogo Digital & Produção Team AGORA */}
+      <OrgDigitalCatalogPanel
+        brandSlug={brandSlug}
+        organizationId={orgId || undefined}
+        campaigns={campaigns}
       />
 
       {showNew && (

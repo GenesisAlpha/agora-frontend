@@ -5,34 +5,30 @@ import { useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
+  Check,
   CheckCircle2,
-  CreditCard,
-  ExternalLink,
+  Copy,
   Globe,
   Heart,
   Info,
   Landmark,
-  QrCode,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
 import { apiFetchClient } from '@/lib/api';
 import { BrandSlug } from '@/lib/brand';
+import { InternationalPaymentMarks, PixLogo } from './PaymentBrandLogos';
+import { WhopCheckoutEmbedBox } from './WhopCheckoutEmbedBox';
+
+const MULTI_TIERS_MINOR = [1000, 2000, 3000, 5000, 10000];
+const CURRENCIES: ('BRL' | 'EUR' | 'USD')[] = ['BRL', 'EUR', 'USD'];
 
 function formatCurrency(minor: number, currency = 'BRL'): string {
   const cur = (currency || 'BRL').toUpperCase();
   const locale = cur === 'BRL' ? 'pt-BR' : cur === 'EUR' ? 'pt-PT' : 'en-US';
   return new Intl.NumberFormat(locale, { style: 'currency', currency: cur }).format(Number(minor || 0) / 100);
 }
-
-const PROVIDERS = [
-  { id: 'whop', label: 'Checkout Seguro (Whop)', icon: CreditCard, hint: 'Cartão, Apple Pay / Google Pay em EUR/USD' },
-  { id: 'pagarpix', label: 'PIX (Brasil)', icon: QrCode, hint: 'Pagamento instantâneo em BRL' },
-  { id: 'stripe', label: 'Cartão Internacional (Stripe)', icon: CreditCard, hint: 'BRL, EUR ou USD' },
-  { id: 'iban_sepa', label: 'Transferência IBAN / SEPA', icon: Landmark, hint: 'Instruções bancárias com verificação manual' },
-  { id: 'hotmart', label: 'Hotmart', icon: Globe, hint: 'Checkout externo integrado' },
-];
 
 export function DigitalImpactClient({
   initialProducts,
@@ -45,23 +41,29 @@ export function DigitalImpactClient({
 }) {
   const [products] = useState<any[]>(initialProducts);
   const [selected, setSelected] = useState<any>(null);
-  const [provider, setProvider] = useState<string>('whop');
+  const [provider, setProvider] = useState<'whop' | 'pagarpix' | 'iban_sepa'>('whop');
+  const [currency, setCurrency] = useState<'BRL' | 'EUR' | 'USD'>('EUR');
+  const [tierMinor, setTierMinor] = useState<number>(2000);
   const [buyerName, setBuyerName] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [orderResult, setOrderResult] = useState<any>(null);
+  const [copied, setCopied] = useState(false);
 
   const withBrand = (href: string) =>
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
+  function hasMultiTiers(prod: any): boolean {
+    return Boolean(prod?.tiers_json && Object.keys(prod.tiers_json).length > 0);
+  }
+
   function openCheckout(prod: any) {
     setSelected(prod);
-    const defaultProv =
-      prod.default_provider ||
-      prod.provider ||
-      (String(prod.currency || '').toUpperCase() === 'EUR' ? 'whop' : 'pagarpix');
-    setProvider(defaultProv);
+    const cur = (String(prod.currency || 'EUR').toUpperCase() as 'BRL' | 'EUR' | 'USD');
+    setCurrency(cur === 'BRL' || cur === 'USD' ? cur : 'EUR');
+    setTierMinor(hasMultiTiers(prod) ? 2000 : Number(prod.price_minor || 990));
+    setProvider(cur === 'BRL' ? 'pagarpix' : 'whop');
     setOrderResult(null);
     setError('');
   }
@@ -73,6 +75,7 @@ export function DigitalImpactClient({
     setLoading(true);
     try {
       const idempotencyKey = `dig-${selected.id.slice(0, 8)}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const activeCurrency = provider === 'pagarpix' ? 'BRL' : currency === 'BRL' ? 'EUR' : currency;
       const res = await apiFetchClient<any>(
         '/api/v1/digital-orders',
         {
@@ -80,6 +83,9 @@ export function DigitalImpactClient({
           headers: { 'idempotency-key': idempotencyKey },
           body: JSON.stringify({
             productId: selected.id,
+            campaignId: selected.campaign_id || undefined,
+            currency: activeCurrency,
+            tierAmountMinor: hasMultiTiers(selected) ? tierMinor : undefined,
             provider,
             buyerName: buyerName.trim(),
             buyerEmail: buyerEmail.trim(),
@@ -98,11 +104,21 @@ export function DigitalImpactClient({
     }
   }
 
+  async function copyPix() {
+    const code = orderResult?.pixEmvCopyPaste || orderResult?.order?.pix_emv_copy_paste;
+    if (!code) return;
+    await navigator.clipboard.writeText(code).catch(() => undefined);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
   const checkoutConfigId =
     orderResult?.checkoutConfigId ||
     orderResult?.whop?.checkoutConfigId ||
     orderResult?.order?.checkout_config_id ||
     null;
+
+  const planId = orderResult?.planId || orderResult?.whop?.planId || null;
 
   const purchaseUrl =
     orderResult?.purchaseUrl ||
@@ -111,9 +127,11 @@ export function DigitalImpactClient({
     orderResult?.order?.checkout_url ||
     null;
 
-  const embedSrc = checkoutConfigId
-    ? `https://whop.com/embedded/checkout/${encodeURIComponent(checkoutConfigId)}?theme=${brandSlug === 'agora' ? 'dark' : 'light'}`
-    : null;
+  const pixQr = orderResult?.pixQrImageUrl || orderResult?.order?.pix_qr_image_url || null;
+  const pixEmv = orderResult?.pixEmvCopyPaste || orderResult?.order?.pix_emv_copy_paste || null;
+
+  const activeAmountMinor = selected ? (hasMultiTiers(selected) ? tierMinor : Number(selected.price_minor || 990)) : 0;
+  const activeDisplayCurrency = provider === 'pagarpix' ? 'BRL' : currency === 'BRL' ? 'EUR' : currency;
 
   return (
     <div className="space-y-10">
@@ -174,7 +192,7 @@ export function DigitalImpactClient({
                 style={{ borderColor: 'var(--border-strong)' }}
               >
                 {prod.cover_image_url && (
-                  <div className="sm:col-span-5 relative min-h-[280px] sm:min-h-full bg-black/30 flex items-center justify-center p-4">
+                  <div className="sm:col-span-5 relative min-h-[260px] sm:min-h-full bg-black/30 flex items-center justify-center p-4">
                     <img
                       src={prod.cover_image_url}
                       alt={prod.title}
@@ -192,13 +210,12 @@ export function DigitalImpactClient({
                         {prod.product_type || 'eBook Digital · PDF'}
                       </span>
                       <span className="font-mono-num font-extrabold text-lg" style={{ color: 'var(--accent)' }}>
-                        {formatCurrency(prod.price_minor, prod.currency)}
+                        {hasMultiTiers(prod) ? 'A partir de 10' : formatCurrency(prod.price_minor, prod.currency)}
                       </span>
                     </div>
 
                     <h2 className="font-display font-bold text-xl sm:text-2xl leading-tight">{prod.title}</h2>
 
-                    {/* Mission Highlight Pill */}
                     <div
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border"
                       style={{
@@ -238,7 +255,7 @@ export function DigitalImpactClient({
         </div>
       )}
 
-      {/* Checkout Modal / Embedded Whop Panel */}
+      {/* Checkout Panel with Official @whop/elements-react & Official Brand Logos */}
       {selected && (
         <div
           id="digital-checkout-panel"
@@ -261,7 +278,7 @@ export function DigitalImpactClient({
                 <h3 className="font-display text-xl font-bold mt-0.5">{selected.title}</h3>
                 <div className="flex flex-wrap items-center gap-3 mt-1">
                   <span className="text-sm font-mono-num font-extrabold">
-                    {formatCurrency(selected.price_minor, selected.currency)}
+                    {formatCurrency(activeAmountMinor, activeDisplayCurrency)}
                   </span>
                   {(selected.allocation_description || selected.impact_label || selected.metadata?.impactLabel) && (
                     <span className="text-xs font-semibold text-emerald-400">
@@ -292,6 +309,51 @@ export function DigitalImpactClient({
 
           {!orderResult ? (
             <form onSubmit={handleCheckout} className="space-y-4">
+              {hasMultiTiers(selected) && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold">Moeda &amp; Patamar de Apoio</span>
+                    <div className="flex rounded-xl p-0.5 agora-elevated text-xs font-bold">
+                      {CURRENCIES.map((cur) => (
+                        <button
+                          key={cur}
+                          type="button"
+                          onClick={() => {
+                            setCurrency(cur);
+                            setProvider(cur === 'BRL' ? 'pagarpix' : 'whop');
+                          }}
+                          className="px-2.5 py-1 rounded-lg cursor-pointer"
+                          style={
+                            currency === cur
+                              ? { background: 'var(--accent)', color: 'var(--accent-ink)' }
+                              : { color: 'var(--text-secondary)' }
+                          }
+                        >
+                          {cur}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2">
+                    {MULTI_TIERS_MINOR.map((minor) => (
+                      <button
+                        key={minor}
+                        type="button"
+                        onClick={() => setTierMinor(minor)}
+                        className="py-2 rounded-xl font-mono-num font-bold text-xs cursor-pointer"
+                        style={
+                          tierMinor === minor
+                            ? { background: 'var(--accent)', color: 'var(--accent-ink)' }
+                            : { background: 'var(--bg-elevated)', color: 'var(--text-primary)' }
+                        }
+                      >
+                        {formatCurrency(minor, currency)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold">Seu nome completo</label>
@@ -317,39 +379,88 @@ export function DigitalImpactClient({
                 </div>
               </div>
 
+              {/* Official Payment Method Buttons (ZERO internal provider names!) */}
               <div className="space-y-2">
-                <div className="text-xs font-bold">Método de pagamento</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                  {PROVIDERS.map((p) => {
-                    const Icon = p.icon;
-                    return (
-                      <button
-                        type="button"
-                        key={p.id}
-                        onClick={() => setProvider(p.id)}
-                        className="p-3 rounded-xl text-left text-xs cursor-pointer transition-colors"
-                        style={
-                          provider === p.id
-                            ? { background: 'var(--accent)', color: 'var(--accent-ink)' }
-                            : { background: 'var(--bg-elevated)', color: 'var(--text-primary)' }
-                        }
-                      >
-                        <Icon className="w-4 h-4 mb-1" />
-                        <div className="font-bold">{p.label}</div>
-                      </button>
-                    );
-                  })}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold">Método de pagamento</span>
+                  <span className="text-[11px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full agora-elevated" style={{ color: 'var(--text-muted)' }}>
+                    <Globe className="w-3 h-3" /> Pagamentos Locais LATAM · Em breve
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProvider('whop');
+                      if (currency === 'BRL') setCurrency('EUR');
+                    }}
+                    className="p-3.5 rounded-xl text-left text-xs cursor-pointer transition-colors space-y-2 border"
+                    style={
+                      provider === 'whop'
+                        ? { background: 'var(--badge-bg)', borderColor: 'var(--accent)', color: 'var(--text-primary)' }
+                        : { background: 'var(--bg-elevated)', borderColor: 'transparent', color: 'var(--text-primary)' }
+                    }
+                  >
+                    <div className="font-bold text-sm">Pagamentos Internacionais</div>
+                    <InternationalPaymentMarks compact />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProvider('pagarpix');
+                      setCurrency('BRL');
+                    }}
+                    className="p-3.5 rounded-xl text-left text-xs cursor-pointer transition-colors flex flex-col justify-center gap-1.5 border"
+                    style={
+                      provider === 'pagarpix'
+                        ? { background: 'var(--badge-bg)', borderColor: 'var(--accent)', color: 'var(--text-primary)' }
+                        : { background: 'var(--bg-elevated)', borderColor: 'transparent', color: 'var(--text-primary)' }
+                    }
+                  >
+                    <div className="font-bold text-sm inline-flex items-center gap-2">
+                      <PixLogo className="w-5 h-5" /> PIX
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProvider('iban_sepa')}
+                    className="p-3.5 rounded-xl text-left text-xs cursor-pointer transition-colors flex flex-col justify-center gap-1.5 border"
+                    style={
+                      provider === 'iban_sepa'
+                        ? { background: 'var(--badge-bg)', borderColor: 'var(--accent)', color: 'var(--text-primary)' }
+                        : { background: 'var(--bg-elevated)', borderColor: 'transparent', color: 'var(--text-primary)' }
+                    }
+                  >
+                    <div className="font-bold text-sm inline-flex items-center gap-2">
+                      <Landmark className="w-4 h-4" style={{ color: 'var(--accent)' }} /> Transferência IBAN / SEPA
+                    </div>
+                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full agora-btn-primary agora-sheen py-3.5 rounded-xl font-extrabold text-sm cursor-pointer disabled:opacity-60"
+                className="w-full agora-btn-primary agora-sheen py-3.5 rounded-xl font-extrabold text-sm cursor-pointer disabled:opacity-60 flex flex-wrap items-center justify-center gap-2.5"
               >
-                {loading
-                  ? 'A preparar checkout seguro...'
-                  : `Continuar para Pagamento (${formatCurrency(selected.price_minor, selected.currency)})`}
+                {provider === 'pagarpix' ? (
+                  <>
+                    <PixLogo className="w-5 h-5" />
+                    <span>{loading ? 'A gerar PIX...' : 'PIX'}</span>
+                  </>
+                ) : provider === 'whop' ? (
+                  <>
+                    <span>{loading ? 'A preparar...' : 'Pagamentos Internacionais'}</span>
+                    <InternationalPaymentMarks compact />
+                  </>
+                ) : (
+                  <span>{loading ? 'A preparar...' : 'Transferência IBAN / SEPA'}</span>
+                )}
+                <span className="font-mono-num text-xs opacity-90">
+                  · {formatCurrency(activeAmountMinor, activeDisplayCurrency)}
+                </span>
               </button>
             </form>
           ) : (
@@ -358,31 +469,33 @@ export function DigitalImpactClient({
                 <div className="font-bold text-sm text-emerald-400 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Checkout seguro pronto ({orderResult.order?.status || 'pendente'})
                 </div>
-                {purchaseUrl && (
-                  <a
-                    href={purchaseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 agora-btn-primary px-4 py-2 rounded-xl text-xs font-bold"
-                  >
-                    Abrir checkout em nova janela <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
               </div>
 
-              {/* Whop Embedded Checkout iframe */}
-              {embedSrc && (
-                <div
-                  className="rounded-2xl overflow-hidden border bg-white/5"
-                  style={{ borderColor: 'var(--border-strong)' }}
-                >
-                  <iframe
-                    src={embedSrc}
-                    title={`Checkout Seguro — ${selected.title}`}
-                    className="w-full min-h-[660px] border-0"
-                    allow="payment; clipboard-write"
-                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
-                  />
+              {provider === 'whop' && (
+                <WhopCheckoutEmbedBox
+                  checkoutConfigId={checkoutConfigId}
+                  planId={planId}
+                  purchaseUrl={purchaseUrl}
+                  theme={brandSlug === 'agora' ? 'dark' : 'light'}
+                />
+              )}
+
+              {provider === 'pagarpix' && (pixQr || pixEmv) && (
+                <div className="p-5 rounded-2xl agora-elevated flex flex-col items-center gap-3 text-center">
+                  {pixQr && <img src={pixQr} alt="QR Code PIX" className="w-48 h-48 rounded-xl bg-white p-2 object-contain" />}
+                  {pixEmv && (
+                    <div className="w-full flex gap-2">
+                      <input readOnly value={pixEmv} className="flex-1 px-3 py-2 rounded-xl agora-surface font-mono-num text-xs outline-none" />
+                      <button
+                        type="button"
+                        onClick={copyPix}
+                        className="px-4 py-2 rounded-xl agora-btn-primary text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copied ? 'Copiado' : 'Copiar'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 

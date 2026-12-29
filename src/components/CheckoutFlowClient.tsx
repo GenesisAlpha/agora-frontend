@@ -16,6 +16,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { BorderGlow } from '@/components/bits/BorderGlow';
+import { PixLogo } from '@/components/PaymentBrandLogos';
+import { CampaignDigitalSupportBox } from '@/components/CampaignDigitalSupportBox';
 import { apiFetchClient, isIllustrativeCampaign } from '@/lib/api';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
@@ -421,11 +423,13 @@ export function CheckoutFlowClient({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full agora-btn-primary py-4 rounded-[14px] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
+                className="w-full agora-btn-primary py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
               >
-                {loading
-                  ? 'A gerar código PIX...'
-                  : `Gerar PIX de ${formatMinorBRL(parsedMinor >= MIN_AMOUNT_MINOR ? parsedMinor : amountMinor)}`}
+                <PixLogo className="w-5 h-5" />
+                <span>{loading ? 'A gerar PIX...' : 'PIX'}</span>
+                <span className="font-mono-num text-xs opacity-90">
+                  · {formatMinorBRL(parsedMinor >= MIN_AMOUNT_MINOR ? parsedMinor : amountMinor)}
+                </span>
               </button>
             </BorderGlow>
           </form>
@@ -593,6 +597,14 @@ export function CheckoutFlowClient({
           </div>
         )}
       </div>
+
+      {/* Associated Campaign Digital Product (BRL PIX + International EUR/USD) */}
+      <CampaignDigitalSupportBox
+        campaignId={campaign.id}
+        campaignTitle={campaign.title}
+        brandSlug={brandSlug}
+        isPreviewHost={isPreviewHost}
+      />
     </div>
   );
 }

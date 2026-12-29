@@ -11,6 +11,7 @@ import {
 } from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { WithdrawalPanel } from './WithdrawalPanel';
+import { OrgDigitalCatalogPanel } from './OrgDigitalCatalogPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -317,7 +318,7 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-base">Resumo Financeiro · {sanitizeCampaignTitle(dash.organization.name)}</h2>
               <span className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                Taxa 6,9% · Liquidação D+1
+                PIX 15% (D+2 novas / D+1 validadas) · Internacional 20% próprio / 30% Team AGORA (10–15d)
               </span>
             </div>
 
@@ -327,7 +328,7 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
                 <div className="text-lg font-mono-num font-extrabold mt-1">{formatMinorBRL(grossMinor)}</div>
               </div>
               <div className="p-4 rounded-2xl agora-elevated">
-                <div style={{ color: 'var(--text-muted)' }}>Taxa (6,9%)</div>
+                <div style={{ color: 'var(--text-muted)' }}>Taxa PIX (15%)</div>
                 <div className="text-lg font-mono-num font-bold mt-1">{formatMinorBRL(feeMinor)}</div>
               </div>
               <div className="p-4 rounded-2xl agora-elevated">
@@ -378,6 +379,12 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
             isIllustrative={isIllustrativeOrg}
             title="Solicitar levantamento institucional"
             onUpdated={() => refreshDash(selectedId)}
+          />
+
+          <OrgDigitalCatalogPanel
+            brandSlug={brandSlug}
+            organizationId={selectedId}
+            campaigns={dash.campaigns || []}
           />
 
           {/* Members, Invitations & Communities */}

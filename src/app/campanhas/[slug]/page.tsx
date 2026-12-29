@@ -16,8 +16,10 @@ import { BorderGlow } from '@/components/bits/BorderGlow';
 import { AnimatedCounter, CampaignCountdown } from '@/components/bits/Counter';
 import { CampaignActionsClient } from '@/components/CampaignActionsClient';
 import { CampaignCard } from '@/components/CampaignCard';
+import { CampaignDigitalSupportBox } from '@/components/CampaignDigitalSupportBox';
 import { CampaignGallery } from '@/components/CampaignGallery';
 import { MobileContributeBar } from '@/components/MobileContributeBar';
+import { PixLogo } from '@/components/PaymentBrandLogos';
 import {
   apiFetchServer,
   getCampaignDisplayAmountMinor,
@@ -304,6 +306,14 @@ export default async function CampaignDetailPage({
               </section>
             )}
 
+            {/* Campaign Digital Product Support (10/20/30/50/100 BRL/EUR/USD) */}
+            <CampaignDigitalSupportBox
+              campaignId={c.id}
+              campaignTitle={c.title}
+              brandSlug={brandSlug}
+              isPreviewHost={isPreviewHost}
+            />
+
             {/* Transparency */}
             <section className="rounded-3xl p-6 sm:p-8 agora-surface space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -409,9 +419,9 @@ export default async function CampaignDetailPage({
               <BorderGlow className="w-full" radiusClass="rounded-2xl">
                 <Link
                   href={makeContributeHref()}
-                  className="w-full agora-btn-primary agora-sheen py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2"
+                  className="w-full agora-btn-primary agora-sheen py-4 rounded-[14px] font-display font-bold text-sm flex items-center justify-center gap-2.5"
                 >
-                  <Heart className="w-4 h-4" /> Apoiar via PIX
+                  <PixLogo className="w-5 h-5" /> PIX
                 </Link>
               </BorderGlow>
 

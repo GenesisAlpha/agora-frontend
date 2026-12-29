@@ -11,6 +11,7 @@ import {
 } from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { AdminWithdrawalsPanel } from './AdminWithdrawalsPanel';
+import { AdminContentRequestsPanel } from './AdminContentRequestsPanel';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
@@ -95,7 +96,7 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-[11px] font-mono-num">
-          <span className="px-2.5 py-1 rounded-lg agora-surface">Taxa 6,9% · D+1</span>
+          <span className="px-2.5 py-1 rounded-lg agora-surface">PIX 15% (D+2/D+1) · Intl 20%/30% (10–15d)</span>
           <span className="px-2.5 py-1 rounded-lg agora-surface">
             Operacionais: {operationalCampaigns.length} · Ilustrativas: {illustrativeCampaigns.length}
           </span>
@@ -167,6 +168,9 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
 
       {/* Assisted Withdrawals Management */}
       <AdminWithdrawalsPanel brandSlug={brandSlug} />
+
+      {/* Team AGORA Content Production Queue */}
+      <AdminContentRequestsPanel brandSlug={brandSlug} />
 
       {/* Campaigns Moderation & Featured Curation */}
       <section className="p-6 rounded-3xl agora-surface space-y-4">
