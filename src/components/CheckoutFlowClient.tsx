@@ -602,6 +602,7 @@ export function CheckoutFlowClient({
       <CampaignDigitalSupportBox
         campaignId={campaign.id}
         campaignTitle={campaign.title}
+        initialProduct={campaign.digitalProduct}
         brandSlug={brandSlug}
         isPreviewHost={isPreviewHost}
       />

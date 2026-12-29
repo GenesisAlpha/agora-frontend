@@ -310,6 +310,7 @@ export default async function CampaignDetailPage({
             <CampaignDigitalSupportBox
               campaignId={c.id}
               campaignTitle={c.title}
+              initialProduct={c.digitalProduct}
               brandSlug={brandSlug}
               isPreviewHost={isPreviewHost}
             />

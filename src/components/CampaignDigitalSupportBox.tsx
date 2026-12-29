@@ -31,15 +31,17 @@ function formatMoney(minor: number, currency: 'BRL' | 'EUR' | 'USD'): string {
 export function CampaignDigitalSupportBox({
   campaignId,
   campaignTitle,
+  initialProduct,
   brandSlug,
   isPreviewHost,
 }: {
   campaignId: string;
   campaignTitle: string;
+  initialProduct?: any;
   brandSlug: BrandSlug;
   isPreviewHost: boolean;
 }) {
-  const [product, setProduct] = useState<any>(null);
+  const [product, setProduct] = useState<any>(initialProduct || null);
   const [currency, setCurrency] = useState<'BRL' | 'EUR' | 'USD'>('BRL');
   const [tierMinor, setTierMinor] = useState<number>(2000);
   const [buyerName, setBuyerName] = useState('');
@@ -53,6 +55,10 @@ export function CampaignDigitalSupportBox({
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
   useEffect(() => {
+    if (initialProduct) {
+      setProduct(initialProduct);
+      return;
+    }
     if (!campaignId) return;
     apiFetchClient<{ items: any[] }>(`/api/v1/digital-products?campaignId=${encodeURIComponent(campaignId)}`, {}, brandSlug).then(
       (res) => {
@@ -62,7 +68,7 @@ export function CampaignDigitalSupportBox({
         }
       }
     );
-  }, [campaignId, brandSlug]);
+  }, [campaignId, initialProduct, brandSlug]);
 
   if (!product) return null;
 
