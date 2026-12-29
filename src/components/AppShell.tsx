@@ -121,11 +121,11 @@ export function AppShell({
                 style={theme === 'light' ? { filter: 'drop-shadow(0 1px 2px rgba(5,13,28,0.45))' } : undefined}
               />
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center shrink-0 py-1">
                 <img
                   src="/brand/ajudar-logo-horizontal.png"
                   alt="AJUDAR CHARITY"
-                  className="h-8 sm:h-10 w-auto object-contain select-none rounded-lg"
+                  className="h-9 sm:h-11 w-auto max-w-[150px] sm:max-w-[200px] object-contain select-none shrink-0"
                 />
               </div>
             )}

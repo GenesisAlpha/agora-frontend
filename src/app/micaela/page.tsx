@@ -113,7 +113,7 @@ export default async function MicaelaCampaignPage({
     : '/organizacoes?brand=ajudar';
 
   return (
-    <AppShell brandSlug={brandSlug} isPreviewHost={true}>
+    <AppShell brandSlug={brandSlug} isPreviewHost={isPreviewHost}>
       {/* Cover Band */}
       <section className="relative overflow-hidden border-b" style={{ borderColor: 'var(--border-subtle)' }}>
         <div className="relative h-[44vh] min-h-[320px] max-h-[500px]">

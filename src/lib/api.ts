@@ -56,17 +56,20 @@ export function isIllustrativeCampaign(campaign: any): boolean {
 /** Strict operational confirmed amount: illustrative/presentation campaigns NEVER count as real confirmed funds. */
 export function getOperationalConfirmedMinor(campaign: any): number {
   if (isIllustrativeCampaign(campaign)) return 0;
+  if (campaign?.real_confirmed_amount_minor !== undefined && campaign?.real_confirmed_amount_minor !== null) {
+    return Number(campaign.real_confirmed_amount_minor);
+  }
   return Number(campaign?.confirmed_amount_minor || 0);
 }
 
-/** Visual progress amount for campaign cards/pages: uses display_raised_minor strictly for presentation showcase. */
+/** Visual progress amount for campaign cards/pages: uses illustrative_amount_minor / display_raised_minor strictly for presentation showcase. */
 export function getCampaignDisplayAmountMinor(campaign: any): number {
   if (isIllustrativeCampaign(campaign)) {
-    const display = Number(campaign?.display_raised_minor ?? 0);
-    if (display > 0) return display;
+    const illustrative = Number(campaign?.illustrative_amount_minor ?? campaign?.display_raised_minor ?? 0);
+    if (illustrative > 0) return illustrative;
     return Number(campaign?.confirmed_amount_minor ?? 0);
   }
-  return Number(campaign?.confirmed_amount_minor ?? 0);
+  return getOperationalConfirmedMinor(campaign);
 }
 
 export function getCampaignDisplaySupportersCount(campaign: any): number {
