@@ -294,6 +294,7 @@ export function DomeGallery({ items }: { items: DomeItem[] }) {
                         <img
                           src={item.image}
                           alt=""
+                          referrerPolicy="no-referrer"
                           loading="lazy"
                           decoding="async"
                           className="absolute inset-0 w-full h-full object-cover"

@@ -16,7 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { BorderGlow } from '@/components/bits/BorderGlow';
-import { apiFetchClient } from '@/lib/api';
+import { apiFetchClient, isIllustrativeCampaign } from '@/lib/api';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 
 const PRESET_MINOR = [1500, 2500, 5000, 10000, 25000];
@@ -66,10 +66,11 @@ export function CheckoutFlowClient({
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [error, setError] = useState('');
   const [contribution, setContribution] = useState<any>(null);
+  const [homologationOnly, setHomologationOnly] = useState(false);
   const [copied, setCopied] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
 
-  const isIllustrative = Boolean(campaign.is_demo || campaign.is_illustrative);
+  const isIllustrative = isIllustrativeCampaign(campaign);
 
   const withBrand = (href: string) =>
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
@@ -112,7 +113,7 @@ export function CheckoutFlowClient({
       if (!active || !res.ok || !res.data?.contribution) return;
       const latest = res.data.contribution;
       setContribution(latest);
-      if (latest.status === 'confirmed' || latest.status === 'paid') {
+      if (latest.status === 'confirmed' || latest.status === 'paid' || latest.status === 'settled') {
         setStep('confirmed');
       }
     };
@@ -130,7 +131,11 @@ export function CheckoutFlowClient({
       const res = await apiFetchClient<any>(`/api/v1/contributions/${contribution.id}`, {}, brandSlug);
       if (res.ok && res.data?.contribution) {
         setContribution(res.data.contribution);
-        if (res.data.contribution.status === 'confirmed' || res.data.contribution.status === 'paid') {
+        if (
+          res.data.contribution.status === 'confirmed' ||
+          res.data.contribution.status === 'paid' ||
+          res.data.contribution.status === 'settled'
+        ) {
           setStep('confirmed');
         }
       }
@@ -194,6 +199,7 @@ export function CheckoutFlowClient({
         return;
       }
       setContribution(res.data.contribution);
+      setHomologationOnly(Boolean(res.data?.homologationOnly || isIllustrative));
       setStep('checkout');
     } finally {
       setLoading(false);
@@ -215,10 +221,15 @@ export function CheckoutFlowClient({
 
   const isExpired = remainingSeconds !== null && remainingSeconds <= 0;
 
+  const campaignHref =
+    campaign.slug === 'micaela' && brandSlug === 'ajudar'
+      ? withBrand('/micaela')
+      : withBrand(`/campanhas/${campaign.slug}${privateToken ? `?token=${privateToken}` : ''}`);
+
   return (
     <div className="space-y-6">
       <Link
-        href={withBrand(`/campanhas/${campaign.slug}${privateToken ? `?token=${privateToken}` : ''}`)}
+        href={campaignHref}
         className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
         style={{ color: 'var(--text-muted)' }}
       >
@@ -248,10 +259,10 @@ export function CheckoutFlowClient({
         </div>
 
         {isIllustrative && (
-          <div className="p-3.5 rounded-xl border text-xs flex items-start gap-2.5" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
+          <div className="p-3.5 rounded-xl border text-xs flex items-start gap-2.5" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)', background: 'rgba(201,155,66,0.08)' }}>
             <Info className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent)' }} />
             <span>
-              Esta campanha integra o catálogo ilustrativo de apresentação. Valores ilustrativos nunca entram em saldos de levantamento.
+              <strong>Modo de apresentação e homologação:</strong> esta campanha integra o catálogo ilustrativo da plataforma. As contribuições nesta página operam exclusivamente em ambiente de homologação, não movimentam valores reais e não geram saldo para levantamento.
             </span>
           </div>
         )}
@@ -352,7 +363,7 @@ export function CheckoutFlowClient({
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold">
-                CPF ou CNPJ <span style={{ color: 'var(--text-muted)' }}>(quando exigido para emissão do PIX)</span>
+                CPF ou CNPJ <span style={{ color: 'var(--text-muted)' }}>(obrigatório acima de R$ 200,00 ou quando exigido · nunca exibido publicamente)</span>
               </label>
               <input
                 type="text"
@@ -441,9 +452,9 @@ export function CheckoutFlowClient({
             </div>
 
             <div className="flex flex-col items-center gap-4 p-6 rounded-2xl agora-elevated text-center">
-              {contribution.pixQrImageUrl ? (
+              {(contribution.pixQrImageUrl || contribution.qrCodeImageUrl || contribution.qrCodeDataUrl) ? (
                 <img
-                  src={contribution.pixQrImageUrl}
+                  src={contribution.pixQrImageUrl || contribution.qrCodeImageUrl || contribution.qrCodeDataUrl}
                   alt="QR Code PIX"
                   className="w-52 h-52 rounded-xl shadow-md bg-white p-2 object-contain"
                 />
@@ -487,23 +498,23 @@ export function CheckoutFlowClient({
                   <RefreshCw className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`} />
                   {checkingStatus ? 'A verificar...' : 'Já paguei · Verificar confirmação'}
                 </button>
-                {isExpired && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('form');
-                      setContribution(null);
-                    }}
-                    className="px-4 py-2 rounded-xl agora-btn-primary text-xs font-bold cursor-pointer"
-                  >
-                    Gerar novo código PIX
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep('form');
+                    setContribution(null);
+                  }}
+                  className="px-4 py-2 rounded-xl agora-surface text-xs font-semibold cursor-pointer"
+                >
+                  {isExpired ? 'Gerar novo código PIX' : 'Alterar valor'}
+                </button>
               </div>
 
               <p className="text-[11px] flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Assim que o pagamento PIX for concluído no seu banco, esta página será atualizada automaticamente.
+                {homologationOnly
+                  ? 'Ambiente de apresentação e homologação: nenhuma movimentação financeira real é realizada nesta campanha.'
+                  : 'Assim que o pagamento PIX for concluído no seu banco, esta página será atualizada automaticamente.'}
               </p>
             </div>
           </div>

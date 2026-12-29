@@ -18,7 +18,16 @@ import { CampaignActionsClient } from '@/components/CampaignActionsClient';
 import { CampaignCard } from '@/components/CampaignCard';
 import { CampaignGallery } from '@/components/CampaignGallery';
 import { MobileContributeBar } from '@/components/MobileContributeBar';
-import { apiFetchServer, type CampaignSummary } from '@/lib/api';
+import {
+  apiFetchServer,
+  getCampaignDisplayAmountMinor,
+  getCampaignDisplaySupportersCount,
+  getCampaignDurationType,
+  isIllustrativeCampaign,
+  normalizeGalleryImages,
+  resolveMediaUrl,
+  type CampaignSummary,
+} from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL, getCampaignVisualGradient } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
 import { sanitizeCampaignList, sanitizeDisplayText, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
@@ -89,13 +98,18 @@ export default async function CampaignDetailPage({
     title: sanitizeCampaignTitle(data.campaign.title),
     organization_name: sanitizeCampaignTitle(data.campaign.organization_name),
   };
-  const isIllustrative = Boolean(c.is_demo || c.is_illustrative);
+  const isIllustrative = isIllustrativeCampaign(c);
+  const displayAmountMinor = getCampaignDisplayAmountMinor(c);
+  const displaySupporters = getCampaignDisplaySupportersCount(c);
+  const confirmedAmountMinor = Number(c.confirmed_amount_minor || 0);
+  const durationType = getCampaignDurationType(c);
 
   const relatedPool = sanitizeCampaignList(relatedData?.items || []);
   const related = relatedPool.filter((item) => item.slug !== c.slug).slice(0, 3);
-  const pct = calcProgressPercent(c.confirmed_amount_minor, c.goal_amount_minor);
+  const pct = calcProgressPercent(displayAmountMinor, c.goal_amount_minor);
   const brand = BRAND_CONFIG[brandSlug];
-  const hasCover = Boolean(c.cover_image_url);
+  const coverUrl = resolveMediaUrl(c.cover_image_url);
+  const hasCover = Boolean(coverUrl);
 
   const makeContributeHref = (amountMinor?: number) => {
     const qs = new URLSearchParams();
@@ -106,10 +120,7 @@ export default async function CampaignDetailPage({
     return `/contribuir/${c.slug}${q ? `?${q}` : ''}`;
   };
 
-  const rawGallery = Array.isArray(c.gallery) ? c.gallery : Array.isArray(c.gallery_images) ? c.gallery_images : [];
-  const galleryImages = rawGallery
-    .map((g: any) => (typeof g === 'string' ? { src: g, alt: c.title } : { src: g.src || g.url, alt: g.alt || c.title }))
-    .filter((g: any) => Boolean(g.src));
+  const galleryImages = normalizeGalleryImages(c);
   const organizerHref = `/organizacoes/${c.organization_slug}${isPreviewHost ? `?brand=${brandSlug}` : ''}`;
 
   return (
@@ -119,8 +130,9 @@ export default async function CampaignDetailPage({
         <div className="relative h-[46vh] min-h-[340px] max-h-[520px]">
           {hasCover ? (
             <img
-              src={c.cover_image_url}
+              src={coverUrl || undefined}
               alt=""
+              referrerPolicy="no-referrer"
               fetchPriority="high"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover"
@@ -143,7 +155,7 @@ export default async function CampaignDetailPage({
       <MobileContributeBar
         href={makeContributeHref()}
         label="Apoiar agora"
-        amountMinor={c.confirmed_amount_minor}
+        amountMinor={displayAmountMinor}
         progressPercent={c.goal_amount_minor ? pct : 0}
       />
 
@@ -159,7 +171,7 @@ export default async function CampaignDetailPage({
                 {c.category}
               </span>
               <span className="px-3 py-1 rounded-full font-medium agora-surface inline-flex items-center gap-1">
-                {c.campaign_type === 'permanent' ? (
+                {durationType === 'permanent' ? (
                   <>
                     <InfinityIcon className="w-3.5 h-3.5" /> Iniciativa Permanente
                   </>
@@ -201,6 +213,11 @@ export default async function CampaignDetailPage({
               <span className="inline-flex items-center gap-1.5">
                 <UserCircle2 className="w-4 h-4" /> Beneficiário: <strong>{c.beneficiary_name}</strong>
               </span>
+              {c.promoter_name && (
+                <span className="inline-flex items-center gap-1.5">
+                  Promotor: <strong>{sanitizeCampaignTitle(c.promoter_name)}</strong>
+                </span>
+              )}
               {c.location && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" /> {c.location}
@@ -332,20 +349,25 @@ export default async function CampaignDetailPage({
             <div className="sticky top-24 rounded-3xl p-6 agora-surface shadow-2xl space-y-6">
               <div className="space-y-2.5">
                 <div className="text-xs uppercase font-bold tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                  Valor Confirmado
+                  {isIllustrative ? 'Referência Ilustrativa' : 'Valor Confirmado'}
                 </div>
                 <div className="text-3xl font-extrabold">
-                  <AnimatedCounter value={c.confirmed_amount_minor} format="currency_minor" />
+                  <AnimatedCounter value={displayAmountMinor} format="currency_minor" />
                 </div>
+                {isIllustrative && (
+                  <div className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                    Confirmado na plataforma: <strong>{formatMinorBRL(confirmedAmountMinor)}</strong>
+                  </div>
+                )}
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   {c.goal_amount_minor ? (
                     <>
                       de {formatMinorBRL(c.goal_amount_minor)} (<AnimatedCounter value={pct} format="percent" />) ·{' '}
-                      <AnimatedCounter value={c.confirmed_count} /> apoios
+                      <AnimatedCounter value={displaySupporters} /> apoios
                     </>
                   ) : (
                     <>
-                      <AnimatedCounter value={c.confirmed_count} /> apoios · Iniciativa permanente
+                      <AnimatedCounter value={displaySupporters} /> apoios · Iniciativa permanente
                     </>
                   )}
                 </div>
@@ -364,7 +386,7 @@ export default async function CampaignDetailPage({
                 </div>
               </div>
 
-              <CampaignCountdown endsAt={c.ends_at} campaignType={c.campaign_type} />
+              <CampaignCountdown endsAt={c.ends_at} campaignType={durationType} />
 
               <div className="space-y-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>

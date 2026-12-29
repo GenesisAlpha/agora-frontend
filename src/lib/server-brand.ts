@@ -15,8 +15,12 @@ export async function getRequestBrand(searchParams?: Promise<Record<string, stri
     host === 'ajudar.charity' ||
     host === 'www.ajudar.charity';
 
+  const hostDefaultBrand = resolveBrandSlug(host, null);
+  const brandSlug = resolveBrandSlug(host, qBrand);
+  const isCrossBrandQuery = Boolean(qBrand && brandSlug !== hostDefaultBrand);
+
   return {
-    brandSlug: resolveBrandSlug(host, qBrand),
-    isPreviewHost: !isProductionBrandHost,
+    brandSlug,
+    isPreviewHost: !isProductionBrandHost || isCrossBrandQuery,
   };
 }

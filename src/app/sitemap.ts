@@ -24,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const c of data?.campaigns || []) {
     entries.push({ url: `${baseUrl}/campanhas/${c.slug}`, lastModified: new Date(c.updated_at) });
+    if (c.slug === 'micaela' && brandSlug === 'ajudar') {
+      entries.push({ url: `${baseUrl}/micaela`, lastModified: new Date(c.updated_at) });
+    }
   }
   for (const o of data?.organizations || []) {
     entries.push({ url: `${baseUrl}/organizacoes/${o.slug}`, lastModified: new Date(o.updated_at) });

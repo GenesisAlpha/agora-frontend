@@ -62,10 +62,10 @@ export const BRAND_CONFIG: Record<BrandSlug, BrandMeta> = {
 };
 
 export function resolveBrandSlug(host?: string | null, queryBrand?: string | null): BrandSlug {
+  if (queryBrand === 'ajudar' || queryBrand === 'agora') return queryBrand;
   const cleanHost = (host || '').split(':')[0].toLowerCase().trim();
   if (cleanHost === 'ajudar.charity' || cleanHost === 'www.ajudar.charity') return 'ajudar';
   if (cleanHost === 'agora.charity' || cleanHost === 'www.agora.charity') return 'agora';
-  if (queryBrand === 'ajudar' || queryBrand === 'agora') return queryBrand;
   return 'agora';
 }
 

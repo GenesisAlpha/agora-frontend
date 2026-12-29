@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, Lock, Shield, Star, XCircle } from 'lucide-react';
-import { apiFetchClient } from '@/lib/api';
+import {
+  apiFetchClient,
+  getCampaignDisplayAmountMinor,
+  getOperationalConfirmedMinor,
+  isIllustrativeCampaign,
+} from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
@@ -71,10 +76,10 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
     );
   }
 
-  const operationalCampaigns = (data.campaigns || []).filter((c: any) => !c.is_demo && !c.is_illustrative);
-  const illustrativeCampaigns = (data.campaigns || []).filter((c: any) => c.is_demo || c.is_illustrative);
-  const operationalVolumeMinor = operationalCampaigns.reduce((s: number, c: any) => s + Number(c.confirmed_amount_minor || 0), 0);
-  const illustrativeVolumeMinor = illustrativeCampaigns.reduce((s: number, c: any) => s + Number(c.confirmed_amount_minor || 0), 0);
+  const operationalCampaigns = (data.campaigns || []).filter((c: any) => !isIllustrativeCampaign(c));
+  const illustrativeCampaigns = (data.campaigns || []).filter((c: any) => isIllustrativeCampaign(c));
+  const operationalVolumeMinor = operationalCampaigns.reduce((s: number, c: any) => s + getOperationalConfirmedMinor(c), 0);
+  const illustrativeVolumeMinor = illustrativeCampaigns.reduce((s: number, c: any) => s + getCampaignDisplayAmountMinor(c), 0);
 
   return (
     <div className="space-y-8">
@@ -168,7 +173,7 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
               <div>
                 <div className="font-bold flex items-center gap-2">
                   <span>{sanitizeCampaignTitle(c.title)}</span>
-                  {(c.is_demo || c.is_illustrative) && (
+                  {isIllustrativeCampaign(c) && (
                     <span className="text-[10px] font-normal px-2 py-0.5 rounded agora-surface" style={{ color: 'var(--text-muted)' }}>
                       Ilustrativa
                     </span>
@@ -176,7 +181,9 @@ export function AdminDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: 
                 </div>
                 <div className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   {sanitizeCampaignTitle(c.organization_name)} · {c.visibility} · {c.status} ({c.moderation_status}) ·{' '}
-                  {formatMinorBRL(c.confirmed_amount_minor)}
+                  {isIllustrativeCampaign(c)
+                    ? `${formatMinorBRL(getCampaignDisplayAmountMinor(c))} (ilustrativo)`
+                    : formatMinorBRL(c.confirmed_amount_minor)}
                 </div>
               </div>
               <div className="flex items-center gap-1.5">

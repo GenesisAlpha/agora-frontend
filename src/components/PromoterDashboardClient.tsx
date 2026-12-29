@@ -13,13 +13,20 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { apiFetchClient } from '@/lib/api';
+import {
+  apiFetchClient,
+  getCampaignDisplayAmountMinor,
+  getOperationalConfirmedMinor,
+  isIllustrativeCampaign,
+} from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
 
 export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: BrandSlug; isPreviewHost: boolean }) {
   const [campaigns, setCampaigns] = useState<any[]>([]);
+  const [financialSummary, setFinancialSummary] = useState<any>(null);
+  const [withdrawals, setWithdrawals] = useState<any[]>([]);
   const [orgs, setOrgs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [authed, setAuthed] = useState(true);
@@ -59,19 +66,26 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
     isPreviewHost ? `${href}${href.includes('?') ? '&' : '?'}brand=${brandSlug}` : href;
 
   async function loadData() {
-    const [cRes, oRes] = await Promise.all([
+    const [cRes, oRes, wRes] = await Promise.all([
       apiFetchClient<any>('/api/v1/campaigns/mine', {}, brandSlug),
       apiFetchClient<any>('/api/v1/organizations/mine', {}, brandSlug),
+      apiFetchClient<any>('/api/v1/withdrawals', {}, brandSlug),
     ]);
     if (cRes.status === 401) {
       setAuthed(false);
       setLoading(false);
       return;
     }
-    if (cRes.ok) setCampaigns(cRes.data.items || []);
+    if (cRes.ok) {
+      setCampaigns(cRes.data.items || []);
+      setFinancialSummary(cRes.data.financialSummary || null);
+    }
     if (oRes.ok && oRes.data.items?.length) {
       setOrgs(oRes.data.items);
-      setOrgId(oRes.data.items[0].id);
+      setOrgId((prev) => prev || oRes.data.items[0].id);
+    }
+    if (wRes.ok) {
+      setWithdrawals(wRes.data.items || wRes.data.withdrawals || []);
     }
     setLoading(false);
   }
@@ -170,6 +184,20 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
     setUpdatingCamp(null);
   }
 
+  async function handlePublishDraft(c: any) {
+    const res = await apiFetchClient<any>(
+      `/api/v1/campaigns/${c.id}/publish`,
+      { method: 'POST', body: JSON.stringify({}) },
+      brandSlug
+    );
+    if (res.ok) {
+      setMsg(`Campanha "${sanitizeCampaignTitle(c.title)}" publicada com sucesso.`);
+      loadData();
+    } else {
+      setMsg(res.data?.message || 'Não foi possível publicar a campanha neste momento.');
+    }
+  }
+
   async function handleCloseCampaign(c: any) {
     const res = await apiFetchClient<any>(
       `/api/v1/campaigns/${c.id}/close`,
@@ -190,21 +218,50 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
   }
 
   // Separate operational confirmed totals from illustrative/demo campaigns
-  const operationalCampaigns = campaigns.filter((c) => !c.is_demo && !c.is_illustrative);
-  const illustrativeCampaigns = campaigns.filter((c) => c.is_demo || c.is_illustrative);
+  const operationalCampaigns = campaigns.filter((c) => !isIllustrativeCampaign(c));
+  const illustrativeCampaigns = campaigns.filter((c) => isIllustrativeCampaign(c));
 
-  const confirmedGrossMinor = operationalCampaigns.reduce((s, c) => s + Number(c.confirmed_amount_minor || 0), 0);
-  const confirmedFeeMinor = Math.round(confirmedGrossMinor * 0.069);
-  const confirmedNetMinor = Math.max(0, confirmedGrossMinor - confirmedFeeMinor);
-  const illustrativeMinor = illustrativeCampaigns.reduce((s, c) => s + Number(c.confirmed_amount_minor || 0), 0);
+  const fs = financialSummary || {};
+  const computedGross = operationalCampaigns.reduce((s, c) => s + getOperationalConfirmedMinor(c), 0);
+  const confirmedGrossMinor = Number(fs.confirmedGrossMinor ?? fs.grossMinor ?? computedGross);
+  const confirmedFeeMinor = Number(fs.confirmedFeeMinor ?? fs.feeMinor ?? Math.round(confirmedGrossMinor * 0.069));
+  const confirmedNetMinor = Number(fs.confirmedNetMinor ?? fs.netMinor ?? Math.max(0, confirmedGrossMinor - confirmedFeeMinor));
+  const illustrativeMinor = Number(
+    fs.illustrativeMinor ??
+      fs.illustrativeAmountMinor ??
+      illustrativeCampaigns.reduce((s, c) => s + getCampaignDisplayAmountMinor(c), 0)
+  );
 
   // Operational settlement buckets (never includes illustrative funds!)
-  const pendingMinor = operationalCampaigns.reduce((s, c) => s + Number(c.pending_amount_minor || 0), 0);
-  const d1Minor = operationalCampaigns.reduce((s, c) => s + Number(c.d1_settlement_minor || 0), 0);
-  const reservedMinor = operationalCampaigns.reduce((s, c) => s + Number(c.reserved_amount_minor || 0), 0);
-  const withdrawnMinor = operationalCampaigns.reduce((s, c) => s + Number(c.withdrawn_amount_minor || 0), 0);
-  const heldMinor = operationalCampaigns.reduce((s, c) => s + Number(c.held_amount_minor || 0), 0);
-  const availableMinor = Math.max(0, operationalCampaigns.reduce((s, c) => s + Number(c.available_amount_minor || 0), 0));
+  const pendingMinor = Number(
+    fs.pendingMinor ?? fs.pendingAmountMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.pending_amount_minor || 0), 0)
+  );
+  const d1Minor = Number(
+    fs.d1Minor ?? fs.d1SettlementMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.d1_settlement_minor || 0), 0)
+  );
+  const reservedMinor = Number(
+    fs.reservedMinor ?? fs.reservedAmountMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.reserved_amount_minor || 0), 0)
+  );
+  const withdrawnMinor = Number(
+    fs.withdrawnMinor ?? fs.withdrawnAmountMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.withdrawn_amount_minor || 0), 0)
+  );
+  const heldMinor = Number(
+    fs.heldMinor ?? fs.heldAmountMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.held_amount_minor || 0), 0)
+  );
+  const availableMinor = Math.max(
+    0,
+    Number(fs.availableMinor ?? fs.availableAmountMinor ?? operationalCampaigns.reduce((s, c) => s + Number(c.available_amount_minor || 0), 0))
+  );
+
+  async function handleCancelWithdrawal(withdrawalId: string) {
+    const res = await apiFetchClient<any>(`/api/v1/withdrawals/${withdrawalId}/cancel`, { method: 'POST' }, brandSlug);
+    if (res.ok) {
+      setMsg('Pedido de levantamento cancelado.');
+      loadData();
+    } else {
+      setMsg(res.data?.message || 'Não foi possível cancelar este pedido.');
+    }
+  }
 
   async function handleRequestWithdrawal(e: React.FormEvent) {
     e.preventDefault();
@@ -408,6 +465,33 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
             </button>
           </div>
         </form>
+
+        {withdrawals.length > 0 && (
+          <div className="pt-3 border-t space-y-2 text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>
+              Pedidos de Levantamento ({withdrawals.length})
+            </div>
+            {withdrawals.slice(0, 6).map((w: any) => (
+              <div key={w.id} className="p-3 rounded-xl agora-elevated flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono-num font-bold">{formatMinorBRL(w.amount_minor ?? w.amountMinor)}</span>
+                  <span className="ml-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {w.mode === 'auto' || w.mode === 'automatic' ? 'Automático D+1' : 'Manual'} · {w.status}
+                  </span>
+                </div>
+                {(w.status === 'pending' || w.status === 'requested' || w.status === 'scheduled') && (
+                  <button
+                    type="button"
+                    onClick={() => handleCancelWithdrawal(w.id)}
+                    className="px-2.5 py-1 rounded-lg agora-surface text-[11px] font-bold text-rose-300 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {showNew && (
@@ -486,7 +570,7 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num">
                 <span className="px-2 py-0.5 rounded agora-elevated uppercase">{c.status}</span>
                 <span className="px-2 py-0.5 rounded agora-elevated uppercase">{c.visibility}</span>
-                {(c.is_demo || c.is_illustrative) && (
+                {isIllustrativeCampaign(c) && (
                   <span className="px-2 py-0.5 rounded agora-elevated" style={{ color: 'var(--text-muted)' }}>
                     Ilustrativa
                   </span>
@@ -497,10 +581,27 @@ export function PromoterDashboardClient({ brandSlug, isPreviewHost }: { brandSlu
                 {sanitizeCampaignTitle(c.title)}
               </Link>
               <div className="text-xs font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                Confirmado: <strong>{formatMinorBRL(c.confirmed_amount_minor)}</strong> ({c.confirmed_count} apoios)
+                {isIllustrativeCampaign(c) ? (
+                  <>
+                    Referência ilustrativa: <strong>{formatMinorBRL(getCampaignDisplayAmountMinor(c))}</strong> · Confirmado:{' '}
+                    <strong>{formatMinorBRL(0)}</strong>
+                  </>
+                ) : (
+                  <>
+                    Confirmado: <strong>{formatMinorBRL(c.confirmed_amount_minor)}</strong> ({c.confirmed_count} apoios)
+                  </>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {c.status === 'draft' && (
+                <button
+                  onClick={() => handlePublishDraft(c)}
+                  className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Publicar
+                </button>
+              )}
               <button
                 onClick={() => startEdit(c)}
                 className="px-3 py-2 rounded-xl agora-elevated text-xs font-bold inline-flex items-center gap-1 cursor-pointer"

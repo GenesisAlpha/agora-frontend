@@ -2,8 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowDownToLine, Building2, HeartHandshake, Lock, PlusCircle, UserPlus, Users } from 'lucide-react';
-import { apiFetchClient } from '@/lib/api';
+import { ArrowDownToLine, Building2, HeartHandshake, Lock, PlusCircle, Trash2, UserPlus, Users } from 'lucide-react';
+import {
+  apiFetchClient,
+  getCampaignDisplayAmountMinor,
+  getOperationalConfirmedMinor,
+  isIllustrativeCampaign,
+} from '@/lib/api';
 import { DashboardSkeleton } from './DashboardSkeleton';
 import { BrandSlug, formatMinorBRL } from '@/lib/brand';
 import { sanitizeCampaignTitle } from '@/lib/demo-campaigns';
@@ -101,6 +106,51 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
     }
   }
 
+  async function handleRevokeInvite(inviteId: string) {
+    if (!selectedId) return;
+    const res = await apiFetchClient<any>(
+      `/api/v1/organizations/${selectedId}/invitations/${inviteId}`,
+      { method: 'DELETE' },
+      brandSlug
+    );
+    if (res.ok) {
+      setStatusMsg('Convite revogado.');
+      refreshDash(selectedId);
+    } else {
+      setStatusMsg(res.data?.message || 'Não foi possível revogar o convite.');
+    }
+  }
+
+  async function handleUpdateMemberRole(memberId: string, role: string) {
+    if (!selectedId) return;
+    const res = await apiFetchClient<any>(
+      `/api/v1/organizations/${selectedId}/members/${memberId}`,
+      { method: 'PATCH', body: JSON.stringify({ role }) },
+      brandSlug
+    );
+    if (res.ok) {
+      setStatusMsg('Permissão do membro atualizada.');
+      refreshDash(selectedId);
+    } else {
+      setStatusMsg(res.data?.message || 'Não foi possível alterar o papel do membro.');
+    }
+  }
+
+  async function handleRemoveMember(memberId: string) {
+    if (!selectedId) return;
+    const res = await apiFetchClient<any>(
+      `/api/v1/organizations/${selectedId}/members/${memberId}`,
+      { method: 'DELETE' },
+      brandSlug
+    );
+    if (res.ok) {
+      setStatusMsg('Membro removido da organização.');
+      refreshDash(selectedId);
+    } else {
+      setStatusMsg(res.data?.message || 'Não foi possível remover este membro.');
+    }
+  }
+
   async function handleCreateCommunity(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedId || !commName.trim()) return;
@@ -141,17 +191,25 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
   }
 
   const acc = dash?.accountingSummary || {};
-  const isIllustrativeOrg = Boolean(dash?.organization?.is_demo);
-  const grossMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedGrossMinor || 0);
-  const feeMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedFeeMinor || Math.round(grossMinor * 0.069));
-  const netMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedNetMinor || Math.max(0, grossMinor - feeMinor));
-  const illustrativeMinor = isIllustrativeOrg ? Number(acc.confirmedGrossMinor || 0) : 0;
-  const pendingMinor = Number(acc.pendingAmountMinor || 0);
-  const d1Minor = Number(acc.d1SettlementMinor || 0);
-  const availableMinor = isIllustrativeOrg ? 0 : Math.max(0, Number(acc.availableMinor || 0));
-  const reservedMinor = Number(acc.reservedMinor || 0);
-  const withdrawnMinor = Number(acc.withdrawnMinor || 0);
-  const heldMinor = Number(acc.heldMinor || 0);
+  const orgCampaigns = dash?.campaigns || [];
+  const isIllustrativeOrg = Boolean(dash?.organization?.is_demo || dash?.organization?.presentation_only);
+  const computedOpGross = orgCampaigns.reduce((s: number, c: any) => s + getOperationalConfirmedMinor(c), 0);
+  const computedIllustrative = orgCampaigns
+    .filter((c: any) => isIllustrativeCampaign(c))
+    .reduce((s: number, c: any) => s + getCampaignDisplayAmountMinor(c), 0);
+
+  const grossMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedGrossMinor ?? computedOpGross);
+  const feeMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedFeeMinor ?? Math.round(grossMinor * 0.069));
+  const netMinor = isIllustrativeOrg ? 0 : Number(acc.confirmedNetMinor ?? Math.max(0, grossMinor - feeMinor));
+  const illustrativeMinor = Number(
+    acc.illustrativeMinor ?? acc.illustrativeAmountMinor ?? (isIllustrativeOrg ? Math.max(Number(acc.confirmedGrossMinor || 0), computedIllustrative) : computedIllustrative)
+  );
+  const pendingMinor = Number(acc.pendingAmountMinor ?? acc.pendingMinor ?? 0);
+  const d1Minor = Number(acc.d1SettlementMinor ?? acc.d1Minor ?? 0);
+  const availableMinor = isIllustrativeOrg ? 0 : Math.max(0, Number(acc.availableMinor ?? acc.availableAmountMinor ?? 0));
+  const reservedMinor = Number(acc.reservedMinor ?? acc.reservedAmountMinor ?? 0);
+  const withdrawnMinor = Number(acc.withdrawnMinor ?? acc.withdrawnAmountMinor ?? 0);
+  const heldMinor = Number(acc.heldMinor ?? acc.heldAmountMinor ?? 0);
 
   async function handleOrgWithdrawal(e: React.FormEvent) {
     e.preventDefault();
@@ -374,13 +432,39 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
               </h2>
               <div className="space-y-2 text-xs">
                 {(dash.members || []).map((m: any) => (
-                  <div key={m.id} className="p-3 rounded-xl agora-elevated flex justify-between gap-2">
+                  <div key={m.id} className="p-3 rounded-xl agora-elevated flex flex-wrap items-center justify-between gap-2">
                     <span className="truncate">
                       <strong>{m.display_name}</strong> ({m.email})
                     </span>
-                    <span className="uppercase font-mono-num shrink-0" style={{ color: 'var(--accent)' }}>
-                      {m.role}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {m.role === 'owner' ? (
+                        <span className="uppercase font-mono-num" style={{ color: 'var(--accent)' }}>
+                          {m.role}
+                        </span>
+                      ) : (
+                        <>
+                          <select
+                            aria-label={`Papel de ${m.display_name}`}
+                            value={m.role}
+                            onChange={(e) => handleUpdateMemberRole(m.id, e.target.value)}
+                            className="px-2 py-1 rounded-lg agora-surface font-mono-num text-[11px] uppercase outline-none"
+                          >
+                            <option value="admin">admin</option>
+                            <option value="editor">editor</option>
+                            <option value="member">member</option>
+                            <option value="viewer">viewer</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMember(m.id)}
+                            aria-label={`Remover ${m.display_name}`}
+                            className="p-1 rounded-lg agora-surface text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -391,11 +475,22 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
                     Convites Pendentes
                   </div>
                   {(dash.invitations || []).map((inv: any) => (
-                    <div key={inv.id} className="p-2.5 rounded-xl agora-elevated flex justify-between text-[11px]">
-                      <span>{inv.email}</span>
-                      <span className="font-mono-num uppercase" style={{ color: 'var(--text-muted)' }}>
-                        {inv.role} · {inv.status}
-                      </span>
+                    <div key={inv.id} className="p-2.5 rounded-xl agora-elevated flex items-center justify-between gap-2 text-[11px]">
+                      <span className="truncate">{inv.email}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono-num uppercase" style={{ color: 'var(--text-muted)' }}>
+                          {inv.role} · {inv.status}
+                        </span>
+                        {inv.status === 'pending' && (
+                          <button
+                            type="button"
+                            onClick={() => handleRevokeInvite(inv.id)}
+                            className="text-rose-300 underline cursor-pointer"
+                          >
+                            Revogar
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -496,7 +591,11 @@ export function OrgDashboardClient({ brandSlug, isPreviewHost }: { brandSlug: Br
                   className="p-3 rounded-xl agora-elevated flex justify-between hover:underline"
                 >
                   <span className="font-bold">{sanitizeCampaignTitle(c.title)}</span>
-                  <span className="font-mono-num">{formatMinorBRL(c.confirmed_amount_minor)}</span>
+                  <span className="font-mono-num">
+                    {isIllustrativeCampaign(c)
+                      ? `${formatMinorBRL(getCampaignDisplayAmountMinor(c))} (ilustrativo)`
+                      : formatMinorBRL(c.confirmed_amount_minor)}
+                  </span>
                 </Link>
               ))}
             </div>

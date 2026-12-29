@@ -164,6 +164,7 @@ export function GridMotion({ items, brandSlug }: { items: GridMotionItem[]; bran
                 <img
                   src={item.image}
                   alt=""
+                  referrerPolicy="no-referrer"
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"

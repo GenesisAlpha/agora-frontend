@@ -23,7 +23,15 @@ import { GridMotion, type GridMotionItem } from '@/components/bits/GridMotion';
 import { CampaignCard } from '@/components/CampaignCard';
 import { CinematicHero } from '@/components/home/CinematicHero';
 import { CategoryBento, type BentoCategory } from '@/components/home/CategoryBento';
-import { apiFetchServer, type CampaignSummary } from '@/lib/api';
+import {
+  apiFetchServer,
+  getCampaignDisplayAmountMinor,
+  getCampaignDisplaySupportersCount,
+  getOperationalConfirmedMinor,
+  isIllustrativeCampaign,
+  resolveMediaUrl,
+  type CampaignSummary,
+} from '@/lib/api';
 import { BRAND_CONFIG, calcProgressPercent, formatMinorBRL } from '@/lib/brand';
 import { getRequestBrand } from '@/lib/server-brand';
 import { AGORA_CATEGORY_IMAGE, sanitizeCampaignList, sanitizeCampaignTitle } from '@/lib/demo-campaigns';
@@ -52,8 +60,8 @@ export default async function HomePage({
   const communities = sanitizeCampaignList(communitiesData?.items || []).slice(0, 4);
 
   // Operational metrics come strictly from confirmed non-illustrative campaigns.
-  const operationalCampaigns = allCampaigns.filter((c) => !c.is_demo && !c.is_illustrative);
-  const totalConfirmedMinor = operationalCampaigns.reduce((acc, c) => acc + Number(c.confirmed_amount_minor || 0), 0);
+  const operationalCampaigns = allCampaigns.filter((c) => !isIllustrativeCampaign(c));
+  const totalConfirmedMinor = operationalCampaigns.reduce((acc, c) => acc + getOperationalConfirmedMinor(c), 0);
   const totalSupporters = operationalCampaigns.reduce((acc, c) => acc + Number(c.confirmed_count || 0), 0);
 
   const featuredCampaigns = allCampaigns.filter((c) => c.is_featured).slice(0, 3);
@@ -70,18 +78,18 @@ export default async function HomePage({
       title: c.title,
       subtitle: c.organization_name,
       category: c.category,
-      href: withBrand(`/campanhas/${c.slug}`),
-      image: c.cover_image_url,
-      amountMinor: c.confirmed_amount_minor,
+      href: withBrand(c.slug === 'micaela' && brandSlug === 'ajudar' ? '/micaela' : `/campanhas/${c.slug}`),
+      image: resolveMediaUrl(c.cover_image_url),
+      amountMinor: getCampaignDisplayAmountMinor(c),
     })),
     ...noImages.slice(0, 6).map((c) => ({
       id: `g-${c.id}`,
       title: c.title,
       subtitle: c.organization_name,
       category: c.category,
-      href: withBrand(`/campanhas/${c.slug}`),
+      href: withBrand(c.slug === 'micaela' && brandSlug === 'ajudar' ? '/micaela' : `/campanhas/${c.slug}`),
       image: null,
-      amountMinor: c.confirmed_amount_minor,
+      amountMinor: getCampaignDisplayAmountMinor(c),
     })),
     ...communities.map((cm: any) => ({
       id: `cm-${cm.id}`,
@@ -101,9 +109,9 @@ export default async function HomePage({
       subtitle: c.subtitle,
       badge: c.category,
       meta: c.organization_name,
-      href: withBrand(`/campanhas/${c.slug}`),
-      image: c.cover_image_url,
-      amountMinor: c.confirmed_amount_minor,
+      href: withBrand(c.slug === 'micaela' && brandSlug === 'ajudar' ? '/micaela' : `/campanhas/${c.slug}`),
+      image: resolveMediaUrl(c.cover_image_url),
+      amountMinor: getCampaignDisplayAmountMinor(c),
     })),
     ...communities.slice(0, 1).map((cm: any) => ({
       id: `d-cm-${cm.id}`,
@@ -228,10 +236,11 @@ export default async function HomePage({
               className="lg:col-span-1 group relative rounded-3xl overflow-hidden border agora-card-hover agora-media min-h-[420px] flex flex-col justify-end"
               style={{ borderColor: 'var(--border-strong)' }}
             >
-              {spotlight.cover_image_url ? (
+              {resolveMediaUrl(spotlight.cover_image_url) ? (
                 <img
-                  src={spotlight.cover_image_url}
+                  src={resolveMediaUrl(spotlight.cover_image_url) || undefined}
                   alt=""
+                  referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               ) : (
@@ -263,20 +272,20 @@ export default async function HomePage({
                     <div
                       className="h-full rounded-full"
                       style={{
-                        width: `${calcProgressPercent(spotlight.confirmed_amount_minor, spotlight.goal_amount_minor)}%`,
+                        width: `${calcProgressPercent(getCampaignDisplayAmountMinor(spotlight), spotlight.goal_amount_minor)}%`,
                         background: 'linear-gradient(90deg, #C99B42 0%, #F2D48A 100%)',
                       }}
                     />
                   </div>
                   <div className="flex items-center justify-between mt-2.5 text-xs text-slate-300">
                     <span className="font-mono-num font-bold text-white">
-                      <AnimatedCounter value={spotlight.confirmed_amount_minor} format="currency_minor" />
+                      <AnimatedCounter value={getCampaignDisplayAmountMinor(spotlight)} format="currency_minor" />
                       {spotlight.goal_amount_minor ? (
                         <span className="font-normal text-slate-400"> de {formatMinorBRL(spotlight.goal_amount_minor)}</span>
                       ) : null}
                     </span>
                     <span className="font-mono-num">
-                      <AnimatedCounter value={spotlight.confirmed_count} /> apoios
+                      <AnimatedCounter value={getCampaignDisplaySupportersCount(spotlight)} /> apoios
                     </span>
                   </div>
                 </div>

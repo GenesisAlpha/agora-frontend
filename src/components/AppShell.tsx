@@ -111,21 +111,21 @@ export function AppShell({
           borderColor: 'var(--border-subtle)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
-          <Link href={withBrand('/')} className="flex items-center gap-2.5 shrink-0" aria-label={brand.name}>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+          <Link href={withBrand('/')} className="flex items-center gap-2 shrink-0 min-w-0" aria-label={brand.name}>
             {brandSlug === 'agora' ? (
               <img
                 src="/brand/agora-logo-horizontal.png"
                 alt="AGORA CHARITY"
-                className="h-9 sm:h-10 w-auto object-contain select-none"
+                className="h-8 sm:h-10 w-auto object-contain select-none"
                 style={theme === 'light' ? { filter: 'drop-shadow(0 1px 2px rgba(5,13,28,0.45))' } : undefined}
               />
             ) : (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <img
                   src="/brand/ajudar-logo-horizontal.png"
                   alt="AJUDAR CHARITY"
-                  className="h-9 sm:h-10 w-auto object-contain select-none rounded-lg"
+                  className="h-8 sm:h-10 w-auto object-contain select-none rounded-lg"
                 />
               </div>
             )}
@@ -158,7 +158,7 @@ export function AppShell({
           </form>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {brandSlug === 'agora' && (
               <button
                 type="button"
@@ -202,14 +202,16 @@ export function AppShell({
               </div>
             )}
 
-            <BorderGlow radiusClass="rounded-xl" className="hidden sm:inline-block">
-              <Link
-                href={withBrand('/criar-campanha')}
-                className="agora-btn-primary agora-sheen px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" /> Criar campanha
-              </Link>
-            </BorderGlow>
+            <div className="hidden sm:inline-block">
+              <BorderGlow radiusClass="rounded-xl">
+                <Link
+                  href={withBrand('/criar-campanha')}
+                  className="agora-btn-primary agora-sheen px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Criar campanha
+                </Link>
+              </BorderGlow>
+            </div>
 
             {user ? (
               <div className="hidden sm:flex items-center gap-2">
@@ -233,7 +235,7 @@ export function AppShell({
               <BorderGlow radiusClass="rounded-xl">
                 <Link
                   href={withBrand('/entrar')}
-                  className="agora-btn-primary px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5"
+                  className="agora-btn-primary px-3 sm:px-3.5 py-2 rounded-[10px] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5" /> Entrar
                 </Link>

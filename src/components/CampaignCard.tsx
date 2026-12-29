@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { BadgeCheck, CalendarClock, Infinity as InfinityIcon, MapPin } from 'lucide-react';
-import type { CampaignSummary } from '@/lib/api';
+import {
+  getCampaignDisplayAmountMinor,
+  getCampaignDisplaySupportersCount,
+  getCampaignDurationType,
+  isIllustrativeCampaign,
+  resolveMediaUrl,
+  type CampaignSummary,
+} from '@/lib/api';
 import { BrandSlug, calcProgressPercent, formatMinorBRL, getCampaignVisualGradient } from '@/lib/brand';
 import { AnimatedCounter, CampaignCountdown } from './bits/Counter';
 
@@ -15,9 +22,17 @@ export function CampaignCard({
   isPreviewHost?: boolean;
   priority?: boolean;
 }) {
-  const pct = calcProgressPercent(campaign.confirmed_amount_minor, campaign.goal_amount_minor);
-  const href = `/campanhas/${campaign.slug}${isPreviewHost ? `?brand=${brandSlug}` : ''}`;
-  const hasImage = Boolean(campaign.cover_image_url);
+  const illustrative = isIllustrativeCampaign(campaign);
+  const displayAmountMinor = getCampaignDisplayAmountMinor(campaign);
+  const displaySupporters = getCampaignDisplaySupportersCount(campaign);
+  const durationType = getCampaignDurationType(campaign);
+  const pct = calcProgressPercent(displayAmountMinor, campaign.goal_amount_minor);
+  const href =
+    campaign.slug === 'micaela' && brandSlug === 'ajudar'
+      ? `/micaela${isPreviewHost ? `?brand=${brandSlug}` : ''}`
+      : `/campanhas/${campaign.slug}${isPreviewHost ? `?brand=${brandSlug}` : ''}`;
+  const coverUrl = resolveMediaUrl(campaign.cover_image_url);
+  const hasImage = Boolean(coverUrl);
 
   return (
     <Link
@@ -29,8 +44,9 @@ export function CampaignCard({
       <div className="relative h-44 sm:h-48 shrink-0 overflow-hidden">
         {hasImage ? (
           <img
-            src={campaign.cover_image_url || undefined}
+            src={coverUrl || undefined}
             alt=""
+            referrerPolicy="no-referrer"
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
@@ -62,7 +78,7 @@ export function CampaignCard({
             {campaign.category}
           </span>
           <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/45 text-white/90 inline-flex items-center gap-1 backdrop-blur-md">
-            {campaign.campaign_type === 'permanent' ? (
+            {durationType === 'permanent' ? (
               <>
                 <InfinityIcon className="w-3 h-3" /> Permanente
               </>
@@ -76,7 +92,7 @@ export function CampaignCard({
 
         {/* Organizer & illustrative indicator */}
         <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between gap-2 text-[11px] text-white/90">
-          {(campaign.is_demo || campaign.is_illustrative) ? (
+          {illustrative ? (
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/55 text-white/85 backdrop-blur-md">
               Apresentação
             </span>
@@ -102,7 +118,7 @@ export function CampaignCard({
         </div>
 
         <div className="space-y-2.5 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-          <CampaignCountdown endsAt={campaign.ends_at} campaignType={campaign.campaign_type} compact />
+          <CampaignCountdown endsAt={campaign.ends_at} campaignType={durationType} compact />
 
           <div
             className="w-full h-1.5 rounded-full overflow-hidden relative"
@@ -128,7 +144,7 @@ export function CampaignCard({
           <div className="flex items-end justify-between gap-2">
             <div>
               <div className="font-bold text-sm">
-                <AnimatedCounter value={campaign.confirmed_amount_minor} format="currency_minor" />
+                <AnimatedCounter value={displayAmountMinor} format="currency_minor" />
               </div>
               <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 {campaign.goal_amount_minor
@@ -142,7 +158,7 @@ export function CampaignCard({
                   <AnimatedCounter value={pct} format="percent" />
                 ) : (
                   <span>
-                    <AnimatedCounter value={campaign.confirmed_count} /> apoios
+                    <AnimatedCounter value={displaySupporters} /> apoios
                   </span>
                 )}
               </div>
@@ -159,7 +175,7 @@ export function CampaignCard({
               <BadgeCheck className="w-3 h-3 text-emerald-400" />
               <span className="sm:hidden truncate max-w-[120px]">{campaign.organization_name}</span>
               <span className="hidden sm:inline">
-                <AnimatedCounter value={campaign.confirmed_count} /> apoios
+                <AnimatedCounter value={displaySupporters} /> apoios
               </span>
             </span>
             <span

@@ -41,6 +41,7 @@ export function CampaignGallery({ images, badge }: { images: GalleryImage[]; bad
             key={`${img.src}-${idx}`}
             src={img.src}
             alt={img.alt || ''}
+            referrerPolicy="no-referrer"
             loading={idx === 0 ? 'eager' : 'lazy'}
             fetchPriority={idx === 0 ? 'high' : 'auto'}
             decoding="async"
@@ -110,7 +111,7 @@ export function CampaignGallery({ images, badge }: { images: GalleryImage[]; bad
                 opacity: idx === active ? 1 : 0.62,
               }}
             >
-              <img src={img.src} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+              <img src={img.src} alt="" referrerPolicy="no-referrer" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
             </button>
           ))}
         </div>
