@@ -23,6 +23,7 @@ import {
   getCampaignDisplayAmountMinor,
   getCampaignDisplaySupportersCount,
   getCampaignDurationType,
+  getOperationalConfirmedMinor,
   isIllustrativeCampaign,
   normalizeGalleryImages,
   resolveMediaUrl,
@@ -101,7 +102,7 @@ export default async function CampaignDetailPage({
   const isIllustrative = isIllustrativeCampaign(c);
   const displayAmountMinor = getCampaignDisplayAmountMinor(c);
   const displaySupporters = getCampaignDisplaySupportersCount(c);
-  const confirmedAmountMinor = Number(c.confirmed_amount_minor || 0);
+  const confirmedAmountMinor = getOperationalConfirmedMinor(c);
   const durationType = getCampaignDurationType(c);
 
   const relatedPool = sanitizeCampaignList(relatedData?.items || []);
